@@ -1,0 +1,437 @@
+@import "tailwindcss";
+
+/* Class-based theming (next-themes) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ *
+ * Design tokens — dark cinematic theme is the default (SSR) theme.
+ * The light theme is an independently art-directed daylight counterpart.
+ * ------------------------------------------------------------------ */
+
+:root {
+  --bg: #090b10;
+  --bg-deep: #141b2a;
+  --surface: #181b25;
+  --text-primary: #f5f3f0;
+  --text-secondary: #b8b8c5;
+  --text-muted: #858895;
+  --flame: #ffa15c;
+  --flame-strong: #ff9445;
+  --gold: #ffd0a0;
+  --lavender: #b7a0ef;
+  --violet: #7051c8;
+  --success: #22c55e;
+
+  --glass-fill: rgba(16, 20, 32, 0.46);
+  --glass-fill-strong: rgba(12, 15, 26, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.17);
+  --glass-highlight: rgba(255, 255, 255, 0.24);
+  --glass-sheen: rgba(255, 255, 255, 0.16);
+  --tile-fill: rgba(255, 255, 255, 0.05);
+  --nav-bg: rgba(10, 13, 22, 0.6);
+  --divider: rgba(255, 255, 255, 0.15);
+
+  --grad-flame: linear-gradient(175deg, #ffc994 0%, #ffa15c 55%, #f89448 100%);
+  --grad-lavender: linear-gradient(102deg, #c4b0f5 0%, #b7a0ef 55%, #c8b0df 100%);
+  --btn-primary-text: #20130a;
+
+  --portal-haze: rgba(255, 161, 92, 0.4);
+  --portal-core: rgba(255, 190, 120, 0.26);
+  --portal-scatter: rgba(255, 170, 100, 0.16);
+  --panel-accent-lavender: rgba(183, 160, 239, 0.55);
+  --panel-accent-emerald: rgba(52, 211, 153, 0.55);
+  --panel-accent-ice: rgba(125, 211, 252, 0.55);
+  --panel-accent-flame: rgba(255, 161, 92, 0.55);
+  --panel-accent-violet: rgba(112, 81, 200, 0.6);
+  --panel-shadow: 0 32px 74px -24px rgba(2, 4, 10, 0.82);
+  --panel-shadow-near: 0 46px 96px -26px rgba(2, 4, 10, 0.9);
+  --scrim-left: rgba(9, 11, 16, 0.97);
+  --scrim-mid: rgba(9, 11, 16, 0.72);
+  --scrim-top: rgba(9, 11, 16, 0.78);
+  --scrim-bottom: rgba(9, 11, 16, 0.94);
+  --scrim-text: rgba(8, 10, 16, 0.5);
+}
+
+.light {
+  --bg: #f4efe7;
+  --bg-deep: #e4ecf6;
+  --surface: #fbf8f3;
+  --text-primary: #23202b;
+  --text-secondary: #4f4b59;
+  --text-muted: #767280;
+  --flame: #c2622b;
+  --flame-strong: #ad5220;
+  --gold: #e8b98a;
+  --lavender: #6e58b8;
+  --violet: #5b3fa8;
+  --success: #16a34a;
+
+  --glass-fill: rgba(255, 255, 255, 0.55);
+  --glass-fill-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(35, 32, 43, 0.13);
+  --glass-highlight: rgba(255, 255, 255, 0.95);
+  --glass-sheen: rgba(255, 255, 255, 0.65);
+  --tile-fill: rgba(255, 255, 255, 0.62);
+  --nav-bg: rgba(246, 242, 235, 0.82);
+  --divider: rgba(35, 32, 43, 0.17);
+
+  --grad-flame: linear-gradient(175deg, #cf7c3d 0%, #b4602a 60%, #a35422 100%);
+  --grad-lavender: linear-gradient(102deg, #6a52b8 0%, #5b3fa8 55%, #7a5cc4 100%);
+  --btn-primary-text: #fdf7ef;
+
+  --portal-haze: rgba(240, 170, 100, 0.32);
+  --portal-core: rgba(255, 214, 160, 0.18);
+  --portal-scatter: rgba(250, 200, 140, 0.14);
+  --panel-accent-lavender: rgba(110, 88, 184, 0.42);
+  --panel-accent-emerald: rgba(15, 118, 110, 0.42);
+  --panel-accent-ice: rgba(3, 105, 161, 0.42);
+  --panel-accent-flame: rgba(194, 98, 43, 0.42);
+  --panel-accent-violet: rgba(91, 63, 168, 0.42);
+  --panel-shadow: 0 32px 74px -28px rgba(40, 30, 20, 0.38);
+  --panel-shadow-near: 0 46px 96px -30px rgba(40, 30, 20, 0.46);
+  --scrim-left: rgba(244, 239, 231, 0.96);
+  --scrim-mid: rgba(244, 239, 231, 0.8);
+  --scrim-top: rgba(244, 239, 231, 0.85);
+  --scrim-bottom: rgba(244, 239, 231, 0.95);
+  --scrim-text: rgba(246, 242, 235, 0.55);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, "Times New Roman", serif;
+
+  --color-canvas: var(--bg);
+  --color-deep: var(--bg-deep);
+  --color-surface: var(--surface);
+  --color-ink: var(--text-primary);
+  --color-ink-soft: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-flame: var(--flame);
+  --color-gold: var(--gold);
+  --color-lavender: var(--lavender);
+  --color-violet: var(--violet);
+  --color-success: var(--success);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--flame) 38%, transparent);
+    color: var(--text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--flame);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  /* Translucent environmental glass used by floating panels */
+  .glass-panel {
+    position: relative;
+    border-radius: 16px;
+    border: 1px solid var(--glass-border);
+    background: linear-gradient(158deg, var(--glass-fill-strong), var(--glass-fill));
+    backdrop-filter: blur(14px) saturate(1.15);
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+    box-shadow:
+      var(--panel-shadow),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+
+  /* Soft diagonal glass reflection */
+  .glass-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      104deg,
+      transparent 28%,
+      var(--glass-sheen) 44%,
+      transparent 58%
+    );
+    opacity: 0.5;
+  }
+
+  .glass-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    border: 1px solid var(--glass-border);
+    background: var(--tile-fill);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+  }
+
+  .glass-tile:hover {
+    border-color: color-mix(in srgb, var(--flame) 45%, var(--glass-border));
+    background: color-mix(in srgb, var(--flame) 10%, var(--tile-fill));
+    transform: translateY(-2px);
+  }
+
+  /* Gradient headline words */
+  .grad-flame {
+    background-image: var(--grad-flame);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .grad-lavender {
+    background-image: var(--grad-lavender);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Masked typography reveal (entrance stage animates the inner span) */
+  .mask-line {
+    display: block;
+    overflow: hidden;
+    padding: 0 0.12em;
+    margin: 0 -0.12em 0.045em;
+  }
+
+  .mask-inner {
+    display: block;
+    will-change: transform;
+  }
+
+  /* Interactive floating panels — transforms are owned by the Motion
+     PanelLayer; CSS keeps only the border/shadow hover affordance. */
+  .panel-interactive {
+    font: inherit;
+    color: inherit;
+    transition: none;
+  }
+
+  .panel-interactive:focus-visible {
+    outline: 2px solid var(--flame);
+    outline-offset: 3px;
+    border-radius: 16px;
+  }
+
+  .panel-interactive .glass-panel {
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  .panel-interactive:hover .glass-panel,
+  .panel-interactive:focus-visible .glass-panel {
+    border-color: color-mix(in srgb, var(--flame) 34%, var(--glass-border));
+    box-shadow:
+      var(--panel-shadow-near),
+      0 0 26px -6px var(--panel-accent, var(--panel-accent-flame)),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+
+  .panel-accent-lavender { --panel-accent: var(--panel-accent-lavender); }
+  .panel-accent-flame { --panel-accent: var(--panel-accent-flame); }
+  .panel-accent-violet { --panel-accent: var(--panel-accent-violet); }
+  .panel-accent-emerald { --panel-accent: var(--panel-accent-emerald); }
+  .panel-accent-ice { --panel-accent: var(--panel-accent-ice); }
+
+  /* Thin illuminated edge along the top of a panel */
+  .panel-edge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      168deg,
+      color-mix(in srgb, var(--panel-accent, var(--glass-highlight)) 42%, transparent),
+      transparent 46%
+    );
+    mask-image: linear-gradient(#000 0 26%, transparent 58%);
+    -webkit-mask-image: linear-gradient(#000 0 26%, transparent 58%);
+  }
+
+  /* Depth separation: far panels recede, near panels assert */
+  .panel-depth-far {
+    opacity: 0.94;
+    filter: saturate(0.92) brightness(0.97);
+    box-shadow: 0 22px 52px -22px rgba(2, 4, 10, 0.7), inset 0 1px 0 var(--glass-highlight);
+  }
+
+  .panel-depth-near {
+    box-shadow: var(--panel-shadow-near), inset 0 1px 0 var(--glass-highlight);
+  }
+}
+
+@layer utilities {
+  .text-shadow-hero {
+    text-shadow: 0 2px 28px rgba(5, 7, 13, 0.5);
+  }
+
+  .scroll-nudge {
+    animation: scroll-nudge 2.4s ease-in-out infinite;
+  }
+
+  .soft-breathe {
+    animation: soft-breathe 6s ease-in-out infinite;
+  }
+}
+
+@keyframes scroll-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.75;
+  }
+  55% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}
+
+@keyframes soft-breathe {
+  0%,
+  100% {
+    opacity: 0.82;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scroll-nudge,
+  .soft-breathe,
+  .animate-ping {
+    animation: none !important;
+  }
+
+  .panel-interactive,
+  .panel-interactive .glass-panel,
+  .glass-tile,
+  .glass-tile:hover {
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* View Transition — circular theme reveal (Phase 2-H). The new theme  */
+/* snapshot expands as a circle from the toggle; reduced motion keeps  */
+/* the instant switch via JS gating + the override below.              */
+/* ------------------------------------------------------------------ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: vt-circle 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes vt-circle {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Stage E — editorial surfaces for the homepage sections below the
+ * cinematic hero. Dark theme: deep ink surfaces with restrained glow.
+ * Light theme: warm ivory with soft architectural shadows.
+ * ------------------------------------------------------------------ */
+:root {
+  --accent-emerald: #34d399;
+  --accent-ice: #7dd3fc;
+  --accent-lavender-solid: #b7a0ef;
+  --editorial-fill: rgba(255, 255, 255, 0.028);
+  --editorial-fill-strong: rgba(255, 255, 255, 0.05);
+  --editorial-border: rgba(255, 255, 255, 0.09);
+  --editorial-shadow: 0 24px 60px -30px rgba(2, 4, 10, 0.55);
+  --section-glow: rgba(255, 161, 92, 0.05);
+}
+
+.light {
+  --accent-emerald: #0f766e;
+  --accent-ice: #0369a1;
+  --accent-lavender-solid: #6e58b8;
+  --editorial-fill: rgba(255, 255, 255, 0.72);
+  --editorial-fill-strong: rgba(255, 255, 255, 0.92);
+  --editorial-border: rgba(32, 24, 16, 0.1);
+  --editorial-shadow: 0 22px 48px -28px rgba(64, 46, 22, 0.28);
+  --section-glow: rgba(194, 98, 43, 0.05);
+}
+
+@layer components {
+  .editorial-card {
+    border: 1px solid var(--editorial-border);
+    border-radius: 18px;
+    background: var(--editorial-fill);
+    box-shadow: var(--editorial-shadow);
+  }
+
+  .editorial-card-strong {
+    border: 1px solid var(--editorial-border);
+    border-radius: 20px;
+    background: var(--editorial-fill-strong);
+    box-shadow: var(--editorial-shadow);
+  }
+
+  .skill-chip {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--editorial-border);
+    border-radius: 999px;
+    padding: 0.32rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--editorial-fill);
+    transition: border-color 0.25s ease, color 0.25s ease;
+  }
+
+  .skill-chip:hover {
+    border-color: color-mix(in srgb, var(--flame) 38%, transparent);
+    color: var(--text-primary);
+  }
+
+  .section-divider-glow {
+    background:
+      radial-gradient(90% 55% at 50% 0%, var(--section-glow) 0%, transparent 70%);
+  }
+}
