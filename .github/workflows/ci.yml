@@ -75,3 +75,30 @@ jobs:
           node tests/motion-tests.mjs
           node tests/stage-g-tests.mjs
           node tests/stage-h-tests.mjs
+
+  # TEMPORARY: verifies the live Vercel deployment from a runner with open
+  # internet access. Removed once the on-demand workflow is on main.
+  live-smoke:
+    name: Live deployment smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Deployed SEO, metadata, headers and social cards
+        env:
+          PORTFOLIO_URL: https://vinit-portfolio-ruby.vercel.app
+        run: node tests/stage-h-tests.mjs
+
+      - name: Deployed browser smoke
+        env:
+          PORTFOLIO_URL: https://vinit-portfolio-ruby.vercel.app
+        run: node tests/live-smoke.mjs
+
