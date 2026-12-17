@@ -3,8 +3,7 @@
 This document is the operational handover for the production launch. It records
 what is already true in the code, what must be configured outside the repository,
 and the exact DNS records Vercel needs. Nothing here is executed automatically:
-DNS changes and the production deployment require explicit owner approval
-(stage **H.11** gate).
+DNS changes and production deployment remain owner-controlled. The latest Stage I–O work is local on `arena/73e89a93-vinit-portfolio`; it has not been pushed, merged or deployed. Do not publish it without a separate owner instruction.
 
 ---
 
@@ -238,7 +237,7 @@ make a tracker work.
 4. Confirm the expected state:
    - `/`, `/projects`, the three case studies, `/about`, `/contact`, `/lab`
      are indexable;
-   - `/resume` reports **not indexed** by design (noindex placeholder);
+   - `/resume` is the indexable HTML recruiter view; the raw `/Vinit_Kumar_Resume.pdf` is noindexed by response header;
    - the `www` host redirects to the apex, so only one host is indexed.
 5. Request indexing for the homepage and the three case studies.
 
@@ -275,18 +274,19 @@ gh run watch $(gh run list --workflow=live-smoke.yml --limit 1 --json databaseId
 
 ## 9. Launch checklist
 
-- [x] Owner approval for the production deployment and DNS change (H.11 gate).
+- [x] Historical production deployment and DNS state recorded above.
+- [ ] Owner approval for any future deployment or DNS change (still required).
 - [x] DNS records added in the **Ola.cv** dashboard, `www` A/AAAA removed.
 - [x] Domain added in Vercel; certificate shows **Valid**.
 - [x] `https://vinitdev.cv/` returns 200 with the security headers in §5.
 - [x] `https://vinitdev.cv/robots.txt` allows `/` and lists the sitemap.
-- [x] `https://vinitdev.cv/sitemap.xml` lists all eight indexable routes (home,
-      projects, three case studies, lab, about, contact).
+- [x] `https://vinitdev.cv/sitemap.xml` lists all nine indexable routes (home,
+      projects, three case studies, lab, about, contact and HTML résumé).
 - [x] `www` redirects to the apex.
 - [ ] Search Console verified and the sitemap submitted.
 - [ ] Social cards render (open `https://vinitdev.cv/opengraph-image` and a
       case-study card) and look right in a link preview.
-- [ ] Real résumé supplied, or the noindex placeholder stays.
+- [x] Supplied PDF résumé is linked from the indexable HTML recruiter view; the raw PDF remains noindexed.
 - [ ] Launch report delivered (H.12).
 
 ### Rollback
@@ -296,3 +296,8 @@ Vercel deployment (Vercel keeps them), or remove the domain from the project to
 stop serving `vinitdev.cv`. DNS changes are reversible by restoring the previous
 DNS records — the current `www` A/AAAA values are recorded in §2 for that
 purpose.
+
+
+## Current branch handoff boundary (2026-12-17)
+
+The production details above document the existing deployment, not the current branch. Stage I–O implementation commits on `arena/73e89a93-vinit-portfolio` are local and are not represented on the live site. No push, pull request, merge, redeploy or DNS change is authorized by this runbook. Before a later release, review the branch diff and run the current README verification commands; update the deployment ID, routes and test evidence only after the owner separately approves and the release actually happens.

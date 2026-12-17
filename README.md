@@ -1,37 +1,45 @@
-# VINIT. — Cinematic Developer Portfolio
+# VINIT. — Portfolio and Engineering Lab
 
-Personal portfolio of **Vinit Kumar**, a Full-Stack Developer & AI/ML Enthusiast. The homepage is an art-directed, responsive experience built from functional HTML, CSS and React components; it is not a flat screenshot.
+Personal portfolio of **Vinit Kumar**, built with the existing Next.js App Router, React, TypeScript, Tailwind, Motion and GSAP stack. The site retains its editorial visual identity, original hero artwork, interactive project panels, dark/light themes, command palette and browser-based experiments.
 
-> **Current stage: H — production readiness complete, launch pending owner approval.** The portfolio includes the cinematic homepage, a project index and three evidence-qualified case studies, dedicated About and Contact pages, a dedicated Engineering Lab route with three working experiments, live public GitHub data with ISR, a searchable command palette, a read-only developer terminal, and CI quality gates. Stage H adds the canonical origin, per-route SEO metadata and structured data, Open Graph and Apple touch icons, a strict Content-Security-Policy and security headers, preview-deployment noindex, and a launch runbook. The résumé route remains an honest noindex placeholder until a real document is supplied.
-
-**Deploying?** Read [`LAUNCH.md`](LAUNCH.md) first — it has the exact DNS records Vercel needs, the Search Console steps and the launch checklist. DNS changes and the production deployment are gated on explicit owner approval.
+> **Release boundary (2026-12-17):** the Stage I–O recruiter-experience work is being prepared on `arena/73e89a93-vinit-portfolio`. The résumé, hero, case-study, homepage/navigation and current Lab/GitHub changes in that branch are local source changes only; they have not been pushed, merged or deployed. The previously deployed production build remains unchanged until the owner approves a release. See [`LAUNCH.md`](LAUNCH.md) for the production boundary and operational checklist.
 
 ## Routes
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Cinematic homepage and portfolio sections |
-| `/projects` | Index of three selected projects |
-| `/projects/shramik` | SHRAMIK case study |
-| `/projects/briefready` | BriefReady case study |
-| `/projects/polarlog` | PolarLog case study |
-| `/lab` | Engineering Lab: sorting visualizer, k-NN playground, read-only terminal |
-| `/about` | Dedicated biography, current focus and learning direction |
+| `/` | Homepage: hero, selected work, Engineering Lab, About/skills, Journey, GitHub and Contact |
+| `/projects` | Full selected-project index |
+| `/projects/briefready` | BriefReady team case study and verified evidence |
+| `/projects/shramik` | SHRAMIK case study, with API scope and contribution boundaries |
+| `/projects/polarlog` | PolarLog interface redesign case study |
+| `/lab` | Motion Engineering Studio, sorting visualizer, KNN playground and read-only terminal |
+| `/about` | Biography, skills, current learning and full dated journey |
 | `/contact` | Confirmed email and professional contact links |
-| `/resume` | Noindex placeholder; no résumé file is claimed |
+| `/resume` | Server-rendered recruiter résumé; HTML is indexable and the PDF is separately noindexed |
+| `/Vinit_Kumar_Resume.pdf` | Supplied PDF résumé download and browser-view link |
 | `/robots.txt`, `/sitemap.xml` | Search metadata routes |
 
-The primary navigation is route-aware. Homepage section links resolve from nested routes, the mobile menu and command palette support keyboard focus management, and project walkthroughs and previews are keyboard-operable.
+The primary navigation is Home, Projects, Lab, About and Contact, with separate search, theme and résumé actions. The project index, case studies, palette, mobile navigation and footer retain direct route access. Homepage anchors such as `/#work`, `/#expertise`, `/#journey` and `/#github` remain addressable.
 
 ### Engineering Lab
 
-`/lab` hosts three working experiments, each running entirely in the browser:
+`/lab` hosts four working, browser-side experiments. The interactive Motion Studio chunk is loaded on demand; examples use fixed code templates and never execute visitor-provided code.
 
-- **Algorithm Visualizer** — bubble, selection, insertion, merge and quick sort executed as immutable step snapshots, with play/pause/single-step, adjustable size and speed, and live comparison/swap counters.
-- **KNN Playground** — k-nearest-neighbours on synthetic clusters: click to add class points or a query, choose k and a Euclidean/Manhattan metric, inspect the neighbours, confidence and an optional decision-region map. Teaching data, not a benchmark.
-- **Developer Terminal** — a read-only command playground answered from local portfolio data (`help`, `projects`, `skills`, `socials`, `lab`, `theme`, `history`, `clear`). No evaluation, no shell, no network.
+- **Motion Engineering Studio** — tune stiffness, damping and mass in spring mode, or duration and easing in tween mode. Includes stacked-card and scroll-transition examples, keyboard-adjustable controls, replay, pause, reset, reduced-motion behavior and a copyable React snippet that reflects current settings.
+- **Algorithm Visualizer** — bubble, selection, insertion, merge and quick sort with play/pause/single-step, adjustable size and speed, and comparison/swap counters.
+- **KNN Playground** — place class/query points, choose k and Euclidean/Manhattan distance, and inspect nearest neighbours, the explicitly labelled neighbour vote share and optional decision regions. Uses synthetic teaching data, not a benchmark.
+- **Developer Terminal** — read-only commands answered from local portfolio data. No shell, network access or evaluation.
 
-The Lab registry lives in `src/data/experiments.ts`; only real, publicly viewable experiments are ever listed. The command palette (⌘K) filters sections, pages and appearance actions by text, and a Konami-code Easter egg (plus hidden palette/terminal commands) unlocks a small toast.
+Each experiment has a visual preview and a single direct action. The Lab no longer shows the obsolete “experiments are being prepared” panel or a separate category inventory. Registry data lives in `src/data/experiments.ts`.
+
+### Résumé and recruiter path
+
+`/resume` is the primary HTML destination and shares verified source data with the hero, About and projects. Its PDF controls link directly to the supplied `public/Vinit_Kumar_Resume.pdf`; download uses a same-origin anchor, while a separate ordinary link opens the PDF if the browser ignores the download attribute. The raw PDF receives `X-Robots-Tag: noindex`; the HTML résumé appears once in the sitemap. No Word document or source upload is published.
+
+### GitHub evidence
+
+The homepage uses unauthenticated GitHub REST data with the existing one-hour ISR cache, timeout and verified-snapshot fallback. Repository summaries remain transparent about live versus snapshot data. The activity panel now selects closed-and-merged pull requests, deduplicates by repository and PR number, and falls back to a small set of verified public merge records instead of repetitive push events. No contribution heatmap or inferred daily activity is rendered; no token is sent to the browser.
 
 ## Stack
 
@@ -49,12 +57,12 @@ npm ci
 npm run dev                 # http://localhost:3000
 npm run lint                # ESLint
 npx tsc --noEmit            # strict TypeScript check
-npm run test:logic          # dependency-free Lab engine tests (Node 22 type stripping)
+npm run test:logic          # sorting/KNN/motion + merged-PR selection tests (Node 22 type stripping)
 npm run build               # production build
 npm run start -- --hostname 0.0.0.0
 ```
 
-Set `NEXT_PUBLIC_SITE_URL` only when the canonical public origin is known. Canonical links and absolute sitemap URLs are omitted when it is unset; no domain is guessed. The résumé placeholder remains `noindex, follow`.
+`NEXT_PUBLIC_SITE_URL` overrides the confirmed canonical origin only when a deployment should claim a different host. The HTML résumé is indexable; the raw PDF response is noindexed. Preview deployments retain the existing noindex protections.
 
 With the development or production server running, execute the browser suites from the repository root:
 
@@ -64,6 +72,8 @@ node tests/motion-tests.mjs
 node tests/stage-e-tests.mjs
 node tests/stage-f-tests.mjs
 node tests/stage-g-tests.mjs
+node tests/stage-h-tests.mjs
+node tests/resume-tests.mjs
 ```
 
 The screenshot/recording helpers write under `tests/shots/` and `tests/recordings/`; both paths are ignored and are not part of source commits. The final review screenshots are local QA artifacts, not website assets.
@@ -114,7 +124,7 @@ The GitHub section renders live public repository data from the unauthenticated 
 | `200` with an unexpected payload | labelled verified snapshot, no error |
 | API outage after a warm cache | page still served (`x-nextjs-cache: HIT`) from ISR |
 
-The snapshot is always labelled "not live". The section renders only real public facts — repository names, descriptions, languages, star/fork counts, push dates and the public events feed — so there is no decorative heatmap and no fabricated activity metric.
+The repository snapshot is labelled "not live". Repository names, descriptions, languages, star/fork counts and push dates are public facts; the contribution panel uses merged-PR records rather than a push-event timeline. There is no decorative heatmap or fabricated daily activity metric.
 
 #### Reveal robustness
 
@@ -134,7 +144,7 @@ Stage H is launch readiness — no redesign, no new features. Everything below w
 
 **Tests.** `tests/stage-h-tests.mjs` adds **83 checks** for robots/sitemap, canonical origin, per-route metadata, heading structure, JSON-LD types, social-card dimensions, security headers, the preview guard and the KNN label. Alongside it: lint, `tsc`, logic tests, Stage E, Stage F **175/175**, Stage G **69/69**, interactions and motion all pass; the axe sweep is clean across **36 scans**; the CSP sweep is clean.
 
-**Performance.** Stage G's gains are preserved — the three hero images still transfer ~76 KB. Compared against a build of the pre-Stage-H commit (`8f6a770`) under identical same-machine conditions, Stage H was equal or marginally better (Lighthouse mobile `/`: baseline 70 / Stage H 72, LCP 2.8 s / 2.4 s; `perf-check` LCP 1928 ms / 1464 ms). The absolute numbers are lower than the figures recorded in the Stage G section because this machine is slower under the current load — the fair comparison is the paired run, not the historical one. Accessibility, best-practices and SEO remain 100 on every route except `/resume`, which scores 66 on SEO solely because it is deliberately `noindex`.
+**Performance.** Stage G's gains are preserved — the three hero images still transfer ~76 KB. Compared against a build of the pre-Stage-H commit (`8f6a770`) under identical same-machine conditions, Stage H was equal or marginally better (Lighthouse mobile `/`: baseline 70 / Stage H 72, LCP 2.8 s / 2.4 s; `perf-check` LCP 1928 ms / 1464 ms). The absolute numbers are lower than the figures recorded in the Stage G section because this machine is slower under the current load — the fair comparison is the paired run, not the historical one. In that pre-Stage-I baseline, `/resume` was still a noindex placeholder and scored 66 on SEO for that reason; Stage I replaced it with an indexable recruiter résumé and a separately noindexed PDF.
 
 ### Continuous integration
 
@@ -164,11 +174,11 @@ Claims remain bounded to the public repository evidence reviewed. A source file 
 ```text
 src/
   app/                 Home, About, Contact, Projects, case-study routes,
-                       Lab, résumé placeholder, 404, robots and sitemap
+                       Lab, recruiter résumé, 404, robots and sitemap
   components/
     contact/           Email and clipboard actions
     hero/              Cinematic hero, project panels, controls and metrics
-    lab/               Algorithm visualizer, k-NN playground, developer terminal
+    lab/               Lazy Motion Studio, algorithm visualizer, KNN playground, terminal and previews
     layout/            Shared footer and editorial section headings
     motion/            Reduced-motion-aware reveal, entrance and panel behavior
     navigation/        Route-aware navbar, mobile menu, searchable palette, theme toggle
@@ -176,8 +186,8 @@ src/
     sections/          Homepage work, About, Journey, Lab, GitHub and Contact
     EasterEgg.tsx      Konami-code toast
   config/              Confirmed personal data, site origin and navigation
-  data/                Project registry, case studies, Lab experiments, GitHub snapshot
-  lib/                 GitHub REST client, sorting/k-NN engines, terminal commands
+  data/                Résumé profile, milestones, projects, case studies, Lab registry, GitHub snapshot and merged-PR evidence
+  lib/                 GitHub REST/PR selection, sorting/KNN engines, motion settings/snippet and terminal commands
   theme/               Persistent theme provider
   hooks/               Mounted state, pointer parallax, hero activity, Konami code
   StructuredData.tsx   Person/WebSite/ProfilePage/BreadcrumbList/CreativeWork JSON-LD
@@ -201,22 +211,32 @@ CSS defaults are usable without JavaScript animation. Dialogs and mobile navigat
 
 ## Personal information and privacy
 
-Confirmed public profile links and email live in `src/config/personal.ts`. The site origin is in `src/config/site.ts` and defaults to the owner-confirmed `https://vinitdev.cv`; `NEXT_PUBLIC_SITE_URL` overrides it only when a deployment should claim a different origin. No university name, employer, award, résumé file or project contribution is added unless verified. Private audit notes and the internal project inventory are excluded by `.gitignore`; credentials, generated QA screenshots/recordings, build output and development caches are not source deliverables. Structured data and Open Graph cards are generated from the same verified facts — the `CreativeWork` author field is omitted for team projects where individual attribution is not confirmed.
+Confirmed public profile links and email live in `src/config/personal.ts`. The site origin is in `src/config/site.ts` and defaults to the owner-confirmed `https://vinitdev.cv`; `NEXT_PUBLIC_SITE_URL` overrides it only when a deployment should claim a different origin. No university name, employer, award or project contribution is added unless verified; the supplied PDF résumé is published unchanged at the documented public path. Private audit notes and the internal project inventory are excluded by `.gitignore`; credentials, generated QA screenshots/recordings, build output and development caches are not source deliverables. Structured data and Open Graph cards are generated from the same verified facts — the `CreativeWork` author field is omitted for team projects where individual attribution is not confirmed.
 
 ## Asset provenance
 
 The landscape, portal ring and seated silhouette are original generated imagery processed by the repository's `scripts/`; no design-reference screenshot is embedded. The transparent alpha assets (the ring and the subject cutout) are served through Next Image optimization as responsive AVIF/WebP: the current resize pipeline preserves the emitted-colour + intensity-matte alpha channel (checked against the source: alpha range intact, mean per-pixel difference below 1/255). `images.deviceSizes` is trimmed to the widths the layout actually uses, so a 250 px mobile slot never downloads a 1024 px master. Re-check the light theme if the assets are regenerated.
 
-## Known limitations
+## Current release notes and limitations
 
-- **GitHub data is public and rate-limited.** The unauthenticated REST API allows 60 requests per hour per IP, so the section is ISR-cached for one hour and makes three read-only calls per revalidation (profile, repositories, public events). Forks and the profile-config repository are deliberately excluded. SHRAMIK, BriefReady, PolarLog and vinit-portfolio lead the showcase; the remaining public repositories sit in a secondary "Also public" list and the full profile stays one link away. There is no contribution heatmap and no follower/commit counters.
-- **The activity feed is only as fresh as the public events API.** Events are cached for the same hour as everything else; if the endpoint fails while profile and repository data succeed, the timeline is simply omitted rather than replaced with an estimate.
-- **Live GitHub data needs network access at build/revalidate time.** If the API is unreachable the page renders the verified snapshot, which is visibly labelled as not live. In this sandbox Node's TLS chain cannot verify `api.github.com`, so a plain local build renders the snapshot; the live path was verified with TLS verification relaxed.
-- **The résumé route is a noindex placeholder.** No résumé file is claimed until one is supplied. It is absent from the sitemap and reports "not indexed" in Lighthouse by design.
-- **The Content-Security-Policy is intentionally strict.** Adding any third-party script, font, image host or analytics provider requires editing `next.config.ts` and re-running the CSP sweep; there is no `'unsafe-eval'` and no blanket `https:` source to fall back on.
-- **The canonical domain is not yet live.** `vinitdev.cv` resolves to no address record as of 2026-12-17 and `www` points at Cloudflare, so canonical URLs and social cards are correct in the code but only resolve once the DNS records in `LAUNCH.md` are added.
-- **The Lab experiments are teaching tools, not benchmarks.** The k-NN playground uses seeded synthetic clusters, and the algorithm visualizer's counters measure its own step model rather than a real runtime profile.
-- **The command palette and terminal are client-side conveniences.** The palette indexes the sections and pages known at build time; the terminal answers from local portfolio data and never evaluates input or reaches the network.
-- **Source PNG masters are retained.** `public/assets/hero/portal-ring.png` and `subject.png` are the uncompressed originals the WebP assets were derived from; nothing references them at runtime, so they could be moved to cold storage if repository size matters.
-- **Motion Engineering Studio is deferred** and not part of this stage.
-- **Local Lighthouse timings vary.** The figures above are from a throttled mobile run on this machine, not a production deployment.
+- Changes on `arena/73e89a93-vinit-portfolio` are local until explicitly approved, published and deployed. Do not use a production deployment, DNS mutation, remote push or PR publication as part of this handoff.
+- The GitHub API is unauthenticated and rate-limited. Its existing timeout, one-hour revalidation and labelled verified fallback remain in place. Public event history is partial; it is not used to infer a contribution heatmap.
+- Case-study statements are bounded to public repository and résumé evidence. A merged PR or test report is not proof of deployment, complete product acceptance or field reliability.
+- The KNN clusters and algorithm-step counters are educational demonstrations, not benchmark results. The Motion Studio code view uses a fixed snippet template and performs no arbitrary execution.
+- Historical Stage G/H QA and Lighthouse results earlier in this file describe the dated baseline at the time they ran. They are not measurements of the current Stage I–O branch; rerun the browser/a11y/performance suites before handing off final results.
+- Local build performance can vary with machine load. Keep development and production-build measurements separate.
+
+## Backlog after the core release
+
+These are explicitly out of scope for this handoff and must not be represented as current features: prioritize a pathfinding visualizer, then a small neural-network demo. Follow with model comparison, API lifecycle, indexing and Git branching explorations; add a clearly labelled mesh simulation only if it can be presented honestly. Optional later work includes engineering articles, verified achievement galleries, genuine before/after comparisons and an approved-material-only portfolio Q&A assistant. Do not add third-party AI services or empty placeholder sections.
+
+## Current branch verification (2026-12-17)
+
+Verified locally on `arena/73e89a93-vinit-portfolio`:
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run test:logic` (sorting, KNN, Motion settings/snippet accuracy, merged-PR filtering/deduplication/fallback), and `npm run build` passed.
+- A production-server HTTP smoke check passed **30 checks** across `/`, the project index and three case studies, About, Contact, Lab, résumé, robots, sitemap and the raw PDF. Every HTML route returned 200 with one `h1`; the résumé is canonical/indexable and appears once in the sitemap; the PDF is `application/pdf`, starts with `%PDF-`, and responds with `X-Robots-Tag: noindex, nofollow, noarchive`.
+- PDF text extraction confirmed **Vinit Kumar**, **9.48**, **August 2029** and **BriefReady**. SHA-256: `45f3680f495dc60d3a39d8d6486c249916a92b2eb651edf8bca9714974f27466` (matches the tracked PDF from the résumé integration commit).
+- The production build used the verified GitHub snapshot because this sandbox's TLS verification fails for `api.github.com` (`UNABLE_TO_VERIFY_LEAF_SIGNATURE`). The build still completed; the existing transparent fallback was exercised.
+- **Browser verification remains incomplete:** Playwright could not launch because its Chromium headless-shell executable is absent. `PORTFOLIO_URL=http://127.0.0.1:3000 node tests/stage-g-tests.mjs` stopped before assertions. Chromium installation had previously failed at the browser CDN with a TLS reset. Therefore the current branch has no new browser-download, viewport/theme, keyboard-interaction, axe, screenshot-comparison or performance result. The older Stage G/H figures above are historical baseline measurements only.
+- The local Stage I–O changes are not pushed, merged or deployed. Production and DNS were left unchanged.
