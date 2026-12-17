@@ -135,6 +135,36 @@ for (const [path, expected] of [
     `${response.status()} ${size.width}x${size.height}`);
 }
 
+// Favicon: a real multi-resolution ICO, with the SVG icon still served.
+{
+  const svgResponse = await page.request.get(new URL("/icon.svg", BASE).toString());
+  check("icon.svg is still served", svgResponse.status() === 200, String(svgResponse.status()));
+
+  const response = await page.request.get(new URL("/favicon.ico", BASE).toString());
+  const buffer = Buffer.from(await response.body());
+  const type = response.headers()["content-type"] ?? "";
+  let entrySizes = [];
+  let entriesValid = false;
+  if (buffer.length >= 6 && buffer.readUInt16LE(0) === 0 && buffer.readUInt16LE(2) === 1) {
+    const count = buffer.readUInt16LE(4);
+    entrySizes = [];
+    entriesValid = count >= 3;
+    for (let index = 0; index < count; index += 1) {
+      const at = 6 + index * 16;
+      const size = buffer[at] === 0 ? 256 : buffer[at];
+      const offset = buffer.readUInt32LE(at + 12);
+      entrySizes.push(size);
+      if (buffer.subarray(offset, offset + 8).toString("hex") !== "89504e470d0a1a0a") entriesValid = false;
+    }
+  }
+  check("favicon.ico is served as an icon",
+    response.status() === 200 && /image\/x-icon|image\/vnd\.microsoft\.icon|image\/ico/.test(type),
+    `${response.status()} ${type}`);
+  check("favicon.ico is a valid multi-resolution ICO",
+    entriesValid && entrySizes.includes(16) && entrySizes.includes(32),
+    entrySizes.join(", "));
+}
+
 // Résumé placeholder is honest and not indexed.
 {
   await page.goto(new URL("/resume", BASE).toString(), { waitUntil: "load" });
