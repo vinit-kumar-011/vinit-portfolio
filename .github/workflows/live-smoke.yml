@@ -1,0 +1,44 @@
+name: Live smoke test
+
+# Runs the browser suites against an already-deployed URL. CI runners have open
+# internet access, which is what makes this useful: it verifies the real
+# deployment (a Vercel alias or the custom domain), not a local build.
+#
+# Dispatch manually with the URL to test:
+#   gh workflow run live-smoke.yml -f url=https://vinitdev.cv
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Deployment URL to smoke test"
+        required: true
+        default: "https://vinitdev.cv"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Deployed-site smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: SEO, metadata, headers and social cards
+        env:
+          PORTFOLIO_URL: ${{ github.event.inputs.url }}
+        run: node tests/stage-h-tests.mjs
+
+      - name: Live browser smoke (routes, themes, Lab, palette, axe, CSP)
+        env:
+          PORTFOLIO_URL: ${{ github.event.inputs.url }}
+        run: node tests/live-smoke.mjs
