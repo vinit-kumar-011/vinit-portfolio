@@ -47,19 +47,28 @@ export const personal = {
   },
 
   github: "https://github.com/vinit-kumar-011",
+  email: "vk1991498@gmail.com",
+  linkedin: "https://www.linkedin.com/in/vinit-kumar-smd011/",
 
-  /**
-   * Verified professional links only. LinkedIn, YouTube and email icons appear
-   * automatically once their URLs are supplied here — none have been provided
-   * yet, so only GitHub is rendered. Example:
-   *   { id: "linkedin", label: "LinkedIn", url: "https://linkedin.com/in/…", icon: "linkedin" },
-   */
+  /** Confirmed professional channels; UI surfaces derive from this list. */
   socials: [
     {
       id: "github",
       label: "GitHub",
       url: "https://github.com/vinit-kumar-011",
       icon: "github",
+    },
+    {
+      id: "linkedin",
+      label: "LinkedIn",
+      url: "https://www.linkedin.com/in/vinit-kumar-smd011/",
+      icon: "linkedin",
+    },
+    {
+      id: "email",
+      label: "Email",
+      url: "mailto:vk1991498@gmail.com",
+      icon: "mail",
     },
   ] as SocialLink[],
 
@@ -69,7 +78,7 @@ export const personal = {
   resumeIsPlaceholder: true,
 
   /**
-   * About section copy (Section 03). Editable text — no university name,
+   * About copy shared by the homepage and /about. No university name,
    * graduation year, internships, awards or employment history are claimed.
    */
   about: {
@@ -88,6 +97,12 @@ export const personal = {
       "Learn the system first, then the syntax. I care about understanding why software behaves the way it does — and about shipping work that stays honest about what it does and does not do.",
     productMindset:
       "Hackathons taught me to move quickly without abandoning rigour: clarify the problem, agree on contracts, verify the evidence, and design for the person using the product.",
+    learningDirection:
+      "I’m building depth across full-stack systems and applied AI/ML, using projects to understand architecture, data flow, evaluation and the details that make products clear to use.",
+    collaboration:
+      "I’m interested in thoughtful collaboration on useful web products, practical AI/ML integrations and student or team projects where people value curiosity, clear communication and evidence.",
+    identity:
+      "I’m an engineer in training who also enjoys the craft of the interface: shaping how a system works and how a person experiences it.",
   },
 
   /** Short brand statement used in the global footer. */
@@ -96,7 +111,7 @@ export const personal = {
 
   /** Contact section supporting copy. */
   contactIntro:
-    "I’m interested in software engineering, AI/ML, meaningful products and opportunities to learn through collaboration.",
+    "I’m open to internship opportunities and thoughtful collaboration across software engineering, AI/ML and meaningful product work.",
 
   /**
    * Metrics strip. Numbers must be verifiable — the "Major Projects" value is

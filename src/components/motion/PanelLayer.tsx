@@ -141,11 +141,11 @@ export function PanelLayer({
         <button
           type="button"
           onClick={onOpen}
-          aria-label={label}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           className="panel-interactive block w-full appearance-none rounded-[16px] bg-transparent p-0 text-left"
         >
+          {label && <span className="sr-only">{label}</span>}
           {inner}
         </button>
       ) : (

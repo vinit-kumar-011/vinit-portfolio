@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Résumé",
+  description: "The résumé document has not yet been supplied.",
+  robots: { index: false, follow: true },
+};
 
 /**
  * Placeholder route so the Résumé button in the navigation is functional.
@@ -7,7 +14,7 @@ import Link from "next/link";
  */
 export default function ResumePage() {
   return (
-    <main className="flex min-h-[100svh] flex-col items-center justify-center px-6 text-center">
+    <main id="app-content" className="flex min-h-[100svh] flex-col items-center justify-center px-6 text-center">
       <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.24em] text-ink-muted">
         Résumé
       </p>

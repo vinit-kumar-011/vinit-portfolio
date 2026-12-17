@@ -32,7 +32,7 @@ const browser = await chromium.launch();
   check("entrance: hero copy present at 150ms", (await page.locator("h1").count()) > 0);
   check(
     "entrance: CTA reachable during entrance",
-    await page.locator('a[href="#work"]').first().isVisible(),
+    await page.locator('a[href*="#work"]').first().isVisible(),
   );
 
   // First visit plays the entrance: wait for hydration (flag set by the
@@ -84,7 +84,7 @@ const browser = await chromium.launch();
   await page.waitForTimeout(600);
 
   // Hover affordance on an interactive panel (poll to full reveal).
-  const briefBtn = page.locator("#home button[aria-label=\"Open BriefReady project preview\"]");
+  const briefBtn = page.getByRole("button", { name: "Open BriefReady project preview" });
   await briefBtn.hover();
   let chipOpacity = -1;
   for (let i = 0; i < 25; i += 1) {
@@ -128,7 +128,7 @@ const browser = await chromium.launch();
   check("dialog: Escape closes", (await page.locator('[role="dialog"][aria-labelledby]').count()) === 0);
   const restored = await page.evaluate(() => {
     const active = document.activeElement;
-    return active?.getAttribute("aria-label") ?? "";
+    return active?.querySelector(".sr-only")?.textContent?.trim() ?? active?.getAttribute("aria-label") ?? "";
   });
   check("dialog: focus restored to trigger", restored.includes("BriefReady"), restored);
 
@@ -187,11 +187,13 @@ const browser = await chromium.launch();
   await page.waitForTimeout(400);
 
   const navAudit = await page.evaluate(() => {
-    const anchors = [...document.querySelectorAll('a[href^="#"]')];
-    return anchors.map((a) => ({
-      href: a.getAttribute("href"),
-      valid: Boolean(document.querySelector(a.getAttribute("href"))),
-    }));
+    const anchors = [...document.querySelectorAll('a[href*="#"]')].filter((anchor) => {
+      return new URL(anchor.href, location.href).pathname === "/";
+    });
+    return anchors.map((anchor) => {
+      const id = new URL(anchor.href, location.href).hash.slice(1);
+      return { href: anchor.getAttribute("href"), valid: Boolean(document.getElementById(id)) };
+    });
   });
   const broken = navAudit.filter((n) => !n.valid);
   check("nav: every hash link has a real target", broken.length === 0, broken.map((b) => b.href).join(","));
@@ -204,9 +206,9 @@ const browser = await chromium.launch();
   const desktopLabels = await page.evaluate(() =>
     [...document.querySelectorAll("header nav ul a")].map((a) => a.textContent?.trim()),
   );
-  const expected = ["Home", "Work", "About", "Journey", "Lab", "Contact"];
+  const expected = ["Home", "Work", "Projects", "About", "Journey", "Lab", "Contact"];
   check(
-    "nav: compact desktop nav = Home/Work/About/Journey/Lab/Contact",
+    "nav: compact desktop nav includes dedicated pages and homepage anchors",
     JSON.stringify(desktopLabels) === JSON.stringify(expected),
     JSON.stringify(desktopLabels),
   );
@@ -218,13 +220,12 @@ const browser = await chromium.launch();
   const stackCards = await page.locator('#work [role="group"][aria-roledescription="carousel"] [role="button"]').count();
   check("work: three featured project stack cards", stackCards === 3, `cards=${stackCards}`);
   const frontLabel = await page
-    .locator('#work [role="group"][aria-roledescription="carousel"] [role="button"][aria-label^="Open"]')
-    .first()
-    .getAttribute("aria-label");
+    .locator('#work [role="group"][aria-roledescription="carousel"] [role="button"][aria-pressed="true"]')
+    .getAttribute("data-project-name");
   check("work: default front card is SHRAMIK", frontLabel?.includes("SHRAMIK") ?? false, String(frontLabel));
 
   // Scroll-driven handoff target reached via Scroll indicator.
-  await page.locator('a[href="#work"]').first().click();
+  await page.locator('a[href*="#work"]').first().click();
   await page.waitForTimeout(700);
   const scrolled = await page.evaluate(() => window.scrollY > 200);
   check("scroll: handoff reaches Selected Work", scrolled);

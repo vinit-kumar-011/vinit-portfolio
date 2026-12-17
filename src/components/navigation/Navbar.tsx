@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, Search } from "lucide-react";
 import { navLinks, pageSections } from "@/config/navigation";
 import { personal } from "@/config/personal";
@@ -20,6 +21,9 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [active, setActive] = useState("home");
+  const pathname = usePathname();
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -39,9 +43,10 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Scroll-spy across the registered page sections (only #home exists so far;
-  // future sections light up automatically once mounted).
+  // Scroll-spy only observes homepage sections; route links stay active on
+  // their dedicated pages and all #section links remain absolute from there.
   useEffect(() => {
+    if (pathname !== "/") return;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -55,7 +60,7 @@ export function Navbar() {
       if (el) observer.observe(el);
     }
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
   return (
     <>
@@ -80,7 +85,8 @@ export function Navbar() {
           className="flex h-[4.5rem] items-center justify-between px-[clamp(1.25rem,4.2vw,4.5rem)]"
         >
           <Link
-            href="#home"
+            href="/"
+            aria-label={`Return to ${personal.name} homepage`}
             className="text-[1.45rem] font-bold leading-none tracking-tight text-ink"
           >
             {personal.wordmark.slice(0, -1)}
@@ -89,8 +95,11 @@ export function Navbar() {
 
           <ul className="hidden items-center gap-[clamp(1.15rem,2.1vw,2.15rem)] lg:flex">
             {navLinks.filter((link) => link.showInNav).map((link) => {
-              const id = link.href.replace("#", "");
-              const isActive = link.enabled && active === id;
+              const isActive = link.enabled && (
+                pathname === "/"
+                  ? link.sectionId === active
+                  : link.href === pathname
+              );
               if (!link.enabled) {
                 return (
                   <li key={link.label}>
@@ -132,7 +141,7 @@ export function Navbar() {
               type="button"
               onClick={() => setPaletteOpen(true)}
               className="glass-tile h-10 gap-2 px-3 text-ink-soft hover:text-ink"
-              aria-label="Open command palette"
+              aria-label="Open command palette ⌘K"
             >
               <Search className="h-[0.95rem] w-[0.95rem]" strokeWidth={2} />
               <kbd className="font-mono text-[0.625rem] text-ink-muted">⌘K</kbd>
@@ -156,6 +165,9 @@ export function Navbar() {
               onClick={() => setMenuOpen(true)}
               className="glass-tile h-10 w-10 text-ink lg:hidden"
               aria-label="Open menu"
+              aria-haspopup="dialog"
+              aria-controls="mobile-menu"
+              aria-expanded={menuOpen}
             >
               <Menu className="h-[1.15rem] w-[1.15rem]" />
             </button>
@@ -163,8 +175,8 @@ export function Navbar() {
         </nav>
       </header>
 
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <MobileMenu open={menuOpen} onClose={closeMenu} />
+      <CommandPalette open={paletteOpen} onClose={closePalette} />
     </>
   );
 }

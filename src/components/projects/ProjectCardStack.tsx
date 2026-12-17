@@ -128,11 +128,9 @@ export function ProjectCardStack({
                   else onSelect(project.id);
                 }
               }}
-              aria-label={
-                isFront
-                  ? `Open ${project.name} project preview`
-                  : `Bring ${project.name} to front of the stack`
-              }
+              aria-pressed={isFront}
+              data-project-id={project.id}
+              data-project-name={project.name}
               className="absolute left-0 top-0 w-[84%] cursor-pointer rounded-[20px] text-left will-change-transform focus-visible:ring-2 focus-visible:ring-flame"
               initial={false}
               animate={{
@@ -148,6 +146,11 @@ export function ProjectCardStack({
                 transformPerspective: 1500,
               }}
             >
+              <span className="sr-only">
+                {isFront
+                  ? `Open ${project.name} project preview`
+                  : `Bring ${project.name} to front of the stack`}
+              </span>
               <div aria-hidden="true" className="block">
                 <ProjectShowcaseCard project={project} preview={previews[project.id]} dimmed={!isFront} />
               </div>

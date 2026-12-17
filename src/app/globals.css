@@ -58,8 +58,8 @@
   --surface: #fbf8f3;
   --text-primary: #23202b;
   --text-secondary: #4f4b59;
-  --text-muted: #767280;
-  --flame: #c2622b;
+  --text-muted: #686472;
+  --flame: #ad5220;
   --flame-strong: #ad5220;
   --gold: #e8b98a;
   --lavender: #6e58b8;
@@ -140,6 +140,27 @@
 }
 
 @layer components {
+  .skip-link {
+    position: fixed;
+    z-index: 120;
+    top: 1rem;
+    left: 1rem;
+    transform: translateY(calc(-100% - 1.5rem));
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    padding: 0.7rem 1rem;
+    background: var(--surface);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: var(--panel-shadow);
+    transition: transform 0.2s ease;
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+
   /* Translucent environmental glass used by floating panels */
   .glass-panel {
     position: relative;

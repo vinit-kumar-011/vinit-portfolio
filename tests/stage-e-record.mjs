@@ -36,7 +36,7 @@ const browser = await chromium.launch();
   await burst("next-2");
   await page.locator('#work button[aria-label="Show previous project"]').click();
   await burst("prev-1");
-  await page.locator('#work button[aria-label*="SHRAMIK in front"]').click();
+  await page.locator('#work button[data-project-selection="shramik"]').click();
   await burst("direct-shramik");
   await ctx.close();
 }

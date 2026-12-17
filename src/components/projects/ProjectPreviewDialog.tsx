@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Link from "next/link";
 import {
   createContext,
   useCallback,
@@ -33,12 +34,13 @@ const dialogPreviews: Record<string, ReactNode> = {
   polarlog: <PolarLogOps />,
 };
 
-function LinkButton({ href, label, icon }: { href: string; label: string; icon: ReactNode }) {
+function LinkButton({ href, label, icon, describedBy }: { href: string; label: string; icon: ReactNode; describedBy?: string }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      aria-describedby={describedBy}
       className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[0.8125rem] font-semibold transition-colors hover:border-flame hover:text-flame"
       style={{ borderColor: "var(--divider)" }}
     >
@@ -191,8 +193,21 @@ function ProjectPreviewDialog({ project, onClose }: { project: Project; onClose:
           </p>
         </div>
 
-        {(project.links.repo || project.links.demo) && (
+        {(project.links.caseStudy || project.links.repo || project.links.demo) && (
           <div className="mt-6 flex flex-wrap gap-2.5">
+            {project.links.caseStudy && (
+              <Link
+                href={project.links.caseStudy}
+                onClick={onClose}
+                className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[0.8125rem] font-semibold transition-colors hover:border-flame hover:text-flame"
+                style={{ borderColor: "var(--divider)" }}
+              >
+                Read case study
+                <svg viewBox="0 0 12 12" className="h-3 w-3" aria-hidden="true">
+                  <path d="M3 9 9 3M4 3h5v5" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+                </svg>
+              </Link>
+            )}
             {project.links.repo && (
               <LinkButton
                 href={project.links.repo}
@@ -208,6 +223,7 @@ function ProjectPreviewDialog({ project, onClose }: { project: Project; onClose:
               <LinkButton
                 href={project.links.demo}
                 label="Live demo"
+                describedBy={project.demoNote ? "dialog-demo-note" : undefined}
                 icon={
                   <svg viewBox="0 0 12 12" className="h-3 w-3" aria-hidden="true">
                     <path
@@ -222,6 +238,11 @@ function ProjectPreviewDialog({ project, onClose }: { project: Project; onClose:
               />
             )}
           </div>
+        )}
+        {project.demoNote && (
+          <p id="dialog-demo-note" className="mt-3 text-[0.6875rem] leading-relaxed text-ink-muted">
+            {project.demoNote}
+          </p>
         )}
       </motion.div>
     </motion.div>

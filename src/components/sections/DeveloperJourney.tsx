@@ -30,8 +30,8 @@ export function DeveloperJourney() {
 
         <ol className="space-y-12">
           {milestones.map((milestone, index) => (
-            <SectionReveal key={milestone.id} delay={index * 0.05}>
-              <li className="relative pl-10 sm:pl-[9.5rem]">
+            <li key={milestone.id}>
+              <SectionReveal delay={index * 0.05} className="relative pl-10 sm:pl-[9.5rem]">
                 {/* Marker */}
                 <span
                   className="absolute left-0 top-1 flex h-[1.35rem] w-[1.35rem] items-center justify-center rounded-full sm:left-[6.45rem]"
@@ -74,8 +74,8 @@ export function DeveloperJourney() {
                     </button>
                   )}
                 </div>
-              </li>
-            </SectionReveal>
+              </SectionReveal>
+            </li>
           ))}
         </ol>
       </div>

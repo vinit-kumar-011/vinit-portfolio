@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { personal } from "@/config/personal";
 import { SectionReveal } from "@/components/motion/SectionReveal";
 
@@ -96,6 +98,9 @@ export function AboutSection() {
               </p>
               <p className="mt-2 text-[0.9375rem] leading-[1.7] text-ink-soft">{about.productMindset}</p>
             </div>
+            <Link href="/about" className="inline-flex min-h-11 items-center gap-2 pt-1 text-sm font-semibold text-flame transition-opacity hover:opacity-75">
+              More about me <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
         </SectionReveal>
       </div>

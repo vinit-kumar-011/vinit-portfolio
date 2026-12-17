@@ -43,7 +43,7 @@ await record("entrance-desktop", { width: 1280, height: 800 }, async (page) => {
 await record("interactions-desktop", { width: 1280, height: 800 }, async (page) => {
   await page.goto(BASE, { waitUntil: "load" });
   await page.waitForTimeout(2800);
-  const brief = page.locator("#home button[aria-label=\"Open BriefReady project preview\"]");
+  const brief = page.getByRole("button", { name: "Open BriefReady project preview" });
   await brief.hover();
   await page.waitForTimeout(900);
   await brief.click();

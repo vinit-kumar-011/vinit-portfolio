@@ -1,15 +1,19 @@
 "use client";
 
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { EmailActions } from "@/components/contact/EmailActions";
 import { personal } from "@/config/personal";
 import { SectionReveal } from "@/components/motion/SectionReveal";
 
 /**
  * Section 07 — Get in Touch. Cinematic closing scene with large editorial
- * type. Only verified contact channels render — GitHub today; email and
- * LinkedIn appear when real addresses are supplied. No contact form.
+ * type. Confirmed channels come from the centralized personal registry. No
+ * contact form or fabricated submission flow is used.
  */
 export function ContactSection() {
   const github = personal.socials.find((s) => s.id === "github");
+  const linkedin = personal.socials.find((s) => s.id === "linkedin");
 
   return (
     <div className="relative">
@@ -47,7 +51,6 @@ export function ContactSection() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-[0.9375rem] font-semibold shadow-[0_18px_38px_-16px_rgba(255,161,92,0.5)] transition-transform duration-300 hover:-translate-y-0.5"
               style={{ background: "var(--grad-flame)", color: "var(--btn-primary-text)" }}
-              aria-label="Open GitHub profile vinit-kumar-011"
             >
               <svg viewBox="0 0 16 16" className="h-[1.05rem] w-[1.05rem]" aria-hidden="true">
                 <path
@@ -62,7 +65,6 @@ export function ContactSection() {
             href={personal.resumeUrl}
             className="inline-flex items-center gap-2 rounded-full border px-7 py-3.5 text-[0.9375rem] font-semibold text-ink transition-colors hover:border-flame hover:text-flame"
             style={{ borderColor: "color-mix(in srgb, var(--text-primary) 26%, transparent)" }}
-            aria-label="View resume — placeholder page, document not yet available"
           >
             Résumé
             {personal.resumeIsPlaceholder && (
@@ -74,6 +76,20 @@ export function ContactSection() {
               </span>
             )}
           </a>
+        </div>
+      </SectionReveal>
+
+      <SectionReveal delay={0.4}>
+        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 border-t pt-6" style={{ borderColor: "var(--divider)" }}>
+          <EmailActions compact />
+          {linkedin && (
+            <a href={linkedin.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink-soft transition-colors hover:text-flame">
+              LinkedIn <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
+          <Link href="/contact" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink-soft transition-colors hover:text-flame">
+            Contact details <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </div>
       </SectionReveal>
     </div>
