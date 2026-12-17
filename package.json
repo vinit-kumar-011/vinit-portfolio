@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:logic": "node --experimental-strip-types tests/logic-tests.mjs"
   },
   "dependencies": {
     "@fontsource/instrument-serif": "^5.3.1",

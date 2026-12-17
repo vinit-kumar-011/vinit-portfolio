@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/theme/ThemeProvider";
 import { ProjectDialogProvider } from "@/components/projects/ProjectPreviewDialog";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { EasterEgg } from "@/components/EasterEgg";
 import { personal } from "@/config/personal";
 import { siteUrl } from "@/config/site";
 import "./globals.css";
@@ -42,6 +43,11 @@ export const metadata: Metadata = {
     type: "website",
     ...(siteUrl ? { url: siteUrl } : {}),
   },
+  twitter: {
+    card: "summary",
+    title: `${personal.name} — ${personal.role}`,
+    description: personal.description,
+  },
 };
 
 export const viewport: Viewport = {
@@ -67,6 +73,7 @@ export default function RootLayout({
             <Navbar />
             {children}
             <Footer />
+            <EasterEgg />
           </ProjectDialogProvider>
         </ThemeProvider>
       </body>

@@ -41,8 +41,8 @@ export function HeroSubject() {
               alt=""
               width={832}
               height={684}
-              priority
-              unoptimized
+              loading="eager"
+              fetchPriority="high"
               sizes="(min-width: 1024px) 35vw, 58vw"
               className="relative h-auto w-full"
               style={{

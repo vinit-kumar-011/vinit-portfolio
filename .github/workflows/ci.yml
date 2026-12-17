@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "arena/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, types, logic, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm run test:logic
+      - run: npm run build
+
+  regression:
+    name: Browser regression suites
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+
+      - name: Run every browser suite against the production build
+        env:
+          PORTFOLIO_URL: http://127.0.0.1:3000
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3000 > /tmp/next-start.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+
+          for _ in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/robots.txt > /dev/null; then
+              echo "production server ready"
+              break
+            fi
+            sleep 1
+          done
+
+          if ! curl -sf http://127.0.0.1:3000/robots.txt > /dev/null; then
+            echo "production server did not come up on 127.0.0.1:3000"
+            cat /tmp/next-start.log
+            exit 1
+          fi
+
+          node tests/stage-e-tests.mjs
+          node tests/stage-f-tests.mjs
+          node tests/interactions.mjs
+          node tests/motion-tests.mjs
+          node tests/stage-g-tests.mjs

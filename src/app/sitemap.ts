@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "/",
     "/projects",
+    "/lab",
     "/about",
     "/contact",
     ...featuredProjects.map((project) => project.links.caseStudy),

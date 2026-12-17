@@ -144,7 +144,7 @@ export function Navbar() {
               aria-label="Open command palette ⌘K"
             >
               <Search className="h-[0.95rem] w-[0.95rem]" strokeWidth={2} />
-              <kbd className="font-mono text-[0.625rem] text-ink-muted">⌘K</kbd>
+              <kbd className="font-mono text-[0.625rem] text-ink-soft">⌘K</kbd>
             </button>
 
             <ThemeToggle />
