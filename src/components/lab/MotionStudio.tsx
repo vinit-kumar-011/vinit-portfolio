@@ -107,7 +107,7 @@ export function MotionStudio() {
               type="button"
               aria-pressed={mode === option}
               onClick={() => changeMode(option)}
-              className={cn("rounded-lg px-4 py-2 text-sm font-medium capitalize transition-colors", mode === option ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
+              className={cn("min-h-11 rounded-lg px-4 py-2 text-sm font-medium capitalize transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary", mode === option ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
             >
               {option}
             </button>
@@ -169,7 +169,7 @@ export function MotionStudio() {
                     onChange={(event) => updateSetting(key, Number(event.target.value))}
                     aria-label={label}
                     aria-valuetext={`${settings[key]}${key === "duration" ? " seconds" : ""}`}
-                    className="h-2 w-full cursor-pointer accent-primary disabled:cursor-not-allowed"
+                    className="h-6 w-full cursor-pointer accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed"
                   />
                   <span className="block text-xs leading-5 text-muted-foreground">{description}</span>
                 </label>
@@ -182,7 +182,7 @@ export function MotionStudio() {
                 disabled={mode === "spring"}
                 onChange={(event) => updateSetting("easing", event.target.value as StudioEasing)}
                 aria-label="Tween easing"
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm disabled:cursor-not-allowed"
+                className="min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed"
               >
                 {STUDIO_LIMITS.easing.map((easing) => <option key={easing} value={easing}>{easing}</option>)}
               </select>
@@ -190,9 +190,9 @@ export function MotionStudio() {
             </label>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button type="button" onClick={replay} className="rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted">Replay animation</button>
-            <button type="button" onClick={() => setPaused((value) => !value)} disabled={Boolean(prefersReducedMotion)} aria-pressed={paused} className="rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-55">{paused ? "Resume" : "Pause"}</button>
-            <button type="button" onClick={reset} className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground">Reset settings</button>
+            <button type="button" onClick={replay} className="min-h-11 rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Replay animation</button>
+            <button type="button" onClick={() => setPaused((value) => !value)} disabled={Boolean(prefersReducedMotion)} aria-pressed={paused} className="min-h-11 rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-55">{paused ? "Resume" : "Pause"}</button>
+            <button type="button" onClick={reset} className="min-h-11 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Reset settings</button>
             <span className="text-xs text-muted-foreground">{mode === "spring" ? "Physics-based response" : "Duration-based timing"}</span>
           </div>
         </div>
@@ -203,7 +203,7 @@ export function MotionStudio() {
               <p className="text-sm font-semibold">Generated snippet</p>
               <p className="mt-1 text-xs text-muted-foreground">A fixed React example, parameterized by the controls.</p>
             </div>
-            <button type="button" onClick={copySnippet} className="shrink-0 rounded-lg border border-border px-3 py-2 text-xs font-medium transition-colors hover:bg-muted" aria-live="polite">
+            <button type="button" onClick={copySnippet} className="min-h-11 shrink-0 rounded-lg border border-border px-3 py-2 text-xs font-medium transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-live="polite">
               {copied ? "Copied" : "Copy code"}
             </button>
           </div>
