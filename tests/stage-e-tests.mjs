@@ -10,7 +10,7 @@
  */
 import { chromium } from "playwright";
 
-const BASE = "http://localhost:3000";
+const BASE = process.env.PORTFOLIO_URL ?? "http://localhost:3000";
 const results = [];
 let failures = 0;
 
