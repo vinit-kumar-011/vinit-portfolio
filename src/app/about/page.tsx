@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, BookOpen, MapPin } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
+import { ProfilePageJsonLd } from "@/components/StructuredData";
 import { personal } from "@/config/personal";
 import { extendedSkills } from "@/data/skills";
 import { siteUrl } from "@/config/site";
@@ -23,6 +24,7 @@ export default function AboutPage() {
   return (
     <main id="app-content" className="min-h-screen px-6 pb-24 pt-28 sm:px-10 lg:px-16 lg:pt-36">
       <article className="mx-auto w-full max-w-[76rem]">
+        <ProfilePageJsonLd />
         <header className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)] lg:items-end lg:gap-16">
           <div>
             <p className="eyebrow">A LITTLE CONTEXT · ABOUT VINIT</p>

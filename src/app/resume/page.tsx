@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { siteUrl } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Résumé",
   description: "The résumé document has not yet been supplied.",
+  alternates: { canonical: "/resume" },
+  openGraph: {
+    title: "Résumé · Vinit Kumar",
+    description: "The résumé document has not yet been supplied.",
+    type: "profile",
+    url: `${siteUrl}/resume`,
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
+  },
   robots: { index: false, follow: true },
 };
 

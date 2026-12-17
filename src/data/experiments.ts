@@ -77,7 +77,7 @@ export const experiments: Experiment[] = [
     capabilities: [
       "Click to add class points or place a query",
       "Euclidean and Manhattan metrics, k from 1 to 15",
-      "Optional decision-region map and confidence readout",
+      "Optional decision-region map and neighbour vote share readout",
     ],
   },
   {

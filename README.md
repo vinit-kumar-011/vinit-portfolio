@@ -2,7 +2,9 @@
 
 Personal portfolio of **Vinit Kumar**, a Full-Stack Developer & AI/ML Enthusiast. The homepage is an art-directed, responsive experience built from functional HTML, CSS and React components; it is not a flat screenshot.
 
-> **Current stage: G complete.** The portfolio includes the cinematic homepage, a project index and three evidence-qualified case studies, dedicated About and Contact pages, a dedicated Engineering Lab route with three working experiments, live public GitHub data with ISR, a searchable command palette, a read-only developer terminal, and CI quality gates. The résumé route remains an honest noindex placeholder until a real document is supplied.
+> **Current stage: H — production readiness complete, launch pending owner approval.** The portfolio includes the cinematic homepage, a project index and three evidence-qualified case studies, dedicated About and Contact pages, a dedicated Engineering Lab route with three working experiments, live public GitHub data with ISR, a searchable command palette, a read-only developer terminal, and CI quality gates. Stage H adds the canonical origin, per-route SEO metadata and structured data, Open Graph and Apple touch icons, a strict Content-Security-Policy and security headers, preview-deployment noindex, and a launch runbook. The résumé route remains an honest noindex placeholder until a real document is supplied.
+
+**Deploying?** Read [`LAUNCH.md`](LAUNCH.md) first — it has the exact DNS records Vercel needs, the Search Console steps and the launch checklist. DNS changes and the production deployment are gated on explicit owner approval.
 
 ## Routes
 
@@ -118,9 +120,25 @@ The snapshot is always labelled "not live". The section renders only real public
 
 `SectionReveal` and `MaskLine` hide below-the-fold content until it scrolls into view, but content can never stay invisible: the server and first client paint render at rest (no hidden inline styles), an `IntersectionObserver` drives the reveal, and if that observer never reports a geometric fallback arms shortly after mount and re-checks on scroll and resize. Reduced-motion users get the same content with no animation. Full-page screenshots must scroll through the document first — a naive `fullPage` capture shows the page before the reveals fire.
 
+### Stage H verification (2026-12-17)
+
+Stage H is launch readiness — no redesign, no new features. Everything below was run against a production `next build` served by `next start`.
+
+**Canonical origin and SEO.** `src/config/site.ts` defaults to `https://vinitdev.cv` (owner-confirmed), which drives `metadataBase`, canonical links, the sitemap, `robots.txt` and Open Graph URLs. `NEXT_PUBLIC_SITE_URL` overrides it for a deployment that should claim its own origin. Every route now carries a canonical link, an `og:title` and exactly one `h1`. Structured data: `Person` + `WebSite` on the home layout, `ProfilePage` on `/about`, and `BreadcrumbList` + `CreativeWork` on each case study. The `CreativeWork` author is emitted only for SHRAMIK (repository owner); BriefReady and PolarLog are team efforts and are deliberately left without an individual author claim.
+
+**Social cards and icons.** `src/app/opengraph-image.tsx` and `src/app/projects/[slug]/opengraph-image.tsx` render 1200×630 PNG cards on the edge runtime (no server cost, CDN-cached). `src/app/apple-icon.tsx` renders the 180×180 touch icon; `src/app/icon.svg` is the favicon.
+
+**Security.** A strict Content-Security-Policy plus `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options` and `Strict-Transport-Security` are applied to every route, and the `X-Powered-By` header is disabled. No third-party script, style, font or image origin is allowed; `connect-src` permits only `https://api.github.com`. A browser sweep over all nine routes reports **0 CSP violations and 0 blocked requests**. Preview deployments (`VERCEL_ENV=preview`) render `noindex, nofollow, nocache` and a `robots.txt` that disallows `/`; verified with a real preview-env build.
+
+**Content corrections.** The k-NN readout is labelled **Neighbour vote share** instead of "confidence", matching what the number actually is.
+
+**Tests.** `tests/stage-h-tests.mjs` adds **83 checks** for robots/sitemap, canonical origin, per-route metadata, heading structure, JSON-LD types, social-card dimensions, security headers, the preview guard and the KNN label. Alongside it: lint, `tsc`, logic tests, Stage E, Stage F **175/175**, Stage G **69/69**, interactions and motion all pass; the axe sweep is clean across **36 scans**; the CSP sweep is clean.
+
+**Performance.** Stage G's gains are preserved — the three hero images still transfer ~76 KB. Compared against a build of the pre-Stage-H commit (`8f6a770`) under identical same-machine conditions, Stage H was equal or marginally better (Lighthouse mobile `/`: baseline 70 / Stage H 72, LCP 2.8 s / 2.4 s; `perf-check` LCP 1928 ms / 1464 ms). The absolute numbers are lower than the figures recorded in the Stage G section because this machine is slower under the current load — the fair comparison is the paired run, not the historical one. Accessibility, best-practices and SEO remain 100 on every route except `/resume`, which scores 66 on SEO solely because it is deliberately `noindex`.
+
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and pull request: lint, strict types, the logic tests and a production build, then the full browser regression suites (Stage E, Stage F, interactions, motion, Stage G) against `next start` on Ubuntu with Chromium.
+`.github/workflows/ci.yml` runs on every push and pull request: lint, strict types, the logic tests and a production build, then the full browser regression suites (Stage E, Stage F, interactions, motion, Stage G, Stage H) against `next start` on Ubuntu with Chromium.
 
 ### Stage F verification (2026-12-16)
 
@@ -162,9 +180,11 @@ src/
   lib/                 GitHub REST client, sorting/k-NN engines, terminal commands
   theme/               Persistent theme provider
   hooks/               Mounted state, pointer parallax, hero activity, Konami code
+  StructuredData.tsx   Person/WebSite/ProfilePage/BreadcrumbList/CreativeWork JSON-LD
 public/assets/hero/    Original generated and processed environmental artwork
 scripts/               Asset-processing utilities
-tests/                 Interaction, motion, Stage E/F/G, logic and LCP suites
+tests/                 Interaction, motion, Stage E/F/G/H, logic and LCP suites
+LAUNCH.md              DNS records, Search Console steps and the launch checklist
 ```
 
 ### Motion system
@@ -181,7 +201,7 @@ CSS defaults are usable without JavaScript animation. Dialogs and mobile navigat
 
 ## Personal information and privacy
 
-Confirmed public profile links and email live in `src/config/personal.ts`. The optional site origin is in `src/config/site.ts`. No university name, employer, award, résumé file or project contribution is added unless verified. Private audit notes and the internal project inventory are excluded by `.gitignore`; credentials, generated QA screenshots/recordings, build output and development caches are not source deliverables.
+Confirmed public profile links and email live in `src/config/personal.ts`. The site origin is in `src/config/site.ts` and defaults to the owner-confirmed `https://vinitdev.cv`; `NEXT_PUBLIC_SITE_URL` overrides it only when a deployment should claim a different origin. No university name, employer, award, résumé file or project contribution is added unless verified. Private audit notes and the internal project inventory are excluded by `.gitignore`; credentials, generated QA screenshots/recordings, build output and development caches are not source deliverables. Structured data and Open Graph cards are generated from the same verified facts — the `CreativeWork` author field is omitted for team projects where individual attribution is not confirmed.
 
 ## Asset provenance
 
@@ -192,7 +212,9 @@ The landscape, portal ring and seated silhouette are original generated imagery 
 - **GitHub data is public and rate-limited.** The unauthenticated REST API allows 60 requests per hour per IP, so the section is ISR-cached for one hour and makes three read-only calls per revalidation (profile, repositories, public events). Forks and the profile-config repository are deliberately excluded. SHRAMIK, BriefReady, PolarLog and vinit-portfolio lead the showcase; the remaining public repositories sit in a secondary "Also public" list and the full profile stays one link away. There is no contribution heatmap and no follower/commit counters.
 - **The activity feed is only as fresh as the public events API.** Events are cached for the same hour as everything else; if the endpoint fails while profile and repository data succeed, the timeline is simply omitted rather than replaced with an estimate.
 - **Live GitHub data needs network access at build/revalidate time.** If the API is unreachable the page renders the verified snapshot, which is visibly labelled as not live. In this sandbox Node's TLS chain cannot verify `api.github.com`, so a plain local build renders the snapshot; the live path was verified with TLS verification relaxed.
-- **The résumé route is a noindex placeholder.** No résumé file is claimed until one is supplied.
+- **The résumé route is a noindex placeholder.** No résumé file is claimed until one is supplied. It is absent from the sitemap and reports "not indexed" in Lighthouse by design.
+- **The Content-Security-Policy is intentionally strict.** Adding any third-party script, font, image host or analytics provider requires editing `next.config.ts` and re-running the CSP sweep; there is no `'unsafe-eval'` and no blanket `https:` source to fall back on.
+- **The canonical domain is not yet live.** `vinitdev.cv` resolves to no address record as of 2026-12-17 and `www` points at Cloudflare, so canonical URLs and social cards are correct in the code but only resolve once the DNS records in `LAUNCH.md` are added.
 - **The Lab experiments are teaching tools, not benchmarks.** The k-NN playground uses seeded synthetic clusters, and the algorithm visualizer's counters measure its own step model rather than a real runtime profile.
 - **The command palette and terminal are client-side conveniences.** The palette indexes the sections and pages known at build time; the terminal answers from local portfolio data and never evaluates input or reaches the network.
 - **Source PNG masters are retained.** `public/assets/hero/portal-ring.png` and `subject.png` are the uncompressed originals the WebP assets were derived from; nothing references them at runtime, so they could be moved to cold storage if repository size matters.
