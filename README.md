@@ -2,7 +2,7 @@
 
 Personal portfolio of **Vinit Kumar**, a Full-Stack Developer & AI/ML Enthusiast. The homepage is an art-directed, responsive experience built from functional HTML, CSS and React components; it is not a flat screenshot.
 
-> **Current stage: F complete.** The portfolio includes the homepage, a project index and three evidence-qualified case studies, dedicated About and Contact pages, route-aware navigation, and supporting metadata routes. The résumé route remains an honest noindex placeholder until a real document is supplied.
+> **Current stage: G complete.** The portfolio includes the cinematic homepage, a project index and three evidence-qualified case studies, dedicated About and Contact pages, a dedicated Engineering Lab route with three working experiments, live public GitHub data with ISR, a searchable command palette, a read-only developer terminal, and CI quality gates. The résumé route remains an honest noindex placeholder until a real document is supplied.
 
 ## Routes
 
@@ -13,12 +13,23 @@ Personal portfolio of **Vinit Kumar**, a Full-Stack Developer & AI/ML Enthusiast
 | `/projects/shramik` | SHRAMIK case study |
 | `/projects/briefready` | BriefReady case study |
 | `/projects/polarlog` | PolarLog case study |
+| `/lab` | Engineering Lab: sorting visualizer, k-NN playground, read-only terminal |
 | `/about` | Dedicated biography, current focus and learning direction |
 | `/contact` | Confirmed email and professional contact links |
 | `/resume` | Noindex placeholder; no résumé file is claimed |
 | `/robots.txt`, `/sitemap.xml` | Search metadata routes |
 
 The primary navigation is route-aware. Homepage section links resolve from nested routes, the mobile menu and command palette support keyboard focus management, and project walkthroughs and previews are keyboard-operable.
+
+### Engineering Lab
+
+`/lab` hosts three working experiments, each running entirely in the browser:
+
+- **Algorithm Visualizer** — bubble, selection, insertion, merge and quick sort executed as immutable step snapshots, with play/pause/single-step, adjustable size and speed, and live comparison/swap counters.
+- **KNN Playground** — k-nearest-neighbours on synthetic clusters: click to add class points or a query, choose k and a Euclidean/Manhattan metric, inspect the neighbours, confidence and an optional decision-region map. Teaching data, not a benchmark.
+- **Developer Terminal** — a read-only command playground answered from local portfolio data (`help`, `projects`, `skills`, `socials`, `lab`, `theme`, `history`, `clear`). No evaluation, no shell, no network.
+
+The Lab registry lives in `src/data/experiments.ts`; only real, publicly viewable experiments are ever listed. The command palette (⌘K) filters sections, pages and appearance actions by text, and a Konami-code Easter egg (plus hidden palette/terminal commands) unlocks a small toast.
 
 ## Stack
 
@@ -36,6 +47,7 @@ npm ci
 npm run dev                 # http://localhost:3000
 npm run lint                # ESLint
 npx tsc --noEmit            # strict TypeScript check
+npm run test:logic          # dependency-free Lab engine tests (Node 22 type stripping)
 npm run build               # production build
 npm run start -- --hostname 0.0.0.0
 ```
@@ -49,9 +61,27 @@ node tests/interactions.mjs
 node tests/motion-tests.mjs
 node tests/stage-e-tests.mjs
 node tests/stage-f-tests.mjs
+node tests/stage-g-tests.mjs
 ```
 
 The screenshot/recording helpers write under `tests/shots/` and `tests/recordings/`; both paths are ignored and are not part of source commits. The final review screenshots are local QA artifacts, not website assets.
+
+### Stage G verification (2026-12-17)
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run test:logic`, and `npm run build` passed.
+- The interaction, motion, Stage E, Stage F and Stage G suites passed against the production build. Stage F remains **175/175**; Stage G adds **69** checks covering the Lab route, the visualizer, the k-NN playground, the terminal, palette search and the Easter eggs.
+- Mobile homepage LCP (390×844, DPR 3, Slow 4G, 4× CPU throttle): **≈1.36–1.46 s**, down from the 4.586 s baseline. The three hero images together transfer roughly **76 KB** instead of ~590 KB because the alpha assets are served as responsive AVIF/WebP (see asset provenance).
+- The GitHub section renders live public repository data from the unauthenticated REST API, cached for one hour with ISR, and falls back to a labelled verified snapshot if the API is unreachable.
+
+Run the LCP check locally after a production build:
+
+```bash
+node tests/perf-check.mjs --max-ms 4000
+```
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request: lint, strict types, the logic tests and a production build, then the full browser regression suites (Stage E, Stage F, interactions, motion, Stage G) against `next start` on Ubuntu with Chromium.
 
 ### Stage F verification (2026-12-16)
 
@@ -77,22 +107,25 @@ Claims remain bounded to the public repository evidence reviewed. A source file 
 ```text
 src/
   app/                 Home, About, Contact, Projects, case-study routes,
-                       résumé placeholder, robots and sitemap
+                       Lab, résumé placeholder, 404, robots and sitemap
   components/
     contact/           Email and clipboard actions
     hero/              Cinematic hero, project panels, controls and metrics
+    lab/               Algorithm visualizer, k-NN playground, developer terminal
     layout/            Shared footer and editorial section headings
     motion/            Reduced-motion-aware reveal, entrance and panel behavior
-    navigation/        Route-aware navbar, mobile menu, palette and theme toggle
+    navigation/        Route-aware navbar, mobile menu, searchable palette, theme toggle
     projects/          Case-study walkthroughs, conceptual art and preview dialog
     sections/          Homepage work, About, Journey, Lab, GitHub and Contact
+    EasterEgg.tsx      Konami-code toast
   config/              Confirmed personal data, site origin and navigation
-  data/                Project registry and source-qualified case studies
+  data/                Project registry, case studies, Lab experiments, GitHub snapshot
+  lib/                 GitHub REST client, sorting/k-NN engines, terminal commands
   theme/               Persistent theme provider
-  hooks/               Mounted state, pointer parallax and hero activity
+  hooks/               Mounted state, pointer parallax, hero activity, Konami code
 public/assets/hero/    Original generated and processed environmental artwork
 scripts/               Asset-processing utilities
-tests/                  Interaction, motion, Stage E and Stage F browser suites
+tests/                 Interaction, motion, Stage E/F/G, logic and LCP suites
 ```
 
 ### Motion system
@@ -113,4 +146,4 @@ Confirmed public profile links and email live in `src/config/personal.ts`. The o
 
 ## Asset provenance
 
-The landscape, portal ring and seated silhouette are original generated imagery processed by the repository's `scripts/`; no design-reference screenshot is embedded. Transparent alpha assets are already compressed WebP and bypass Next Image optimization because the optimizer's resize pipeline can premultiply wide transparent regions and create a black matte. Re-check the light theme if replacing them.
+The landscape, portal ring and seated silhouette are original generated imagery processed by the repository's `scripts/`; no design-reference screenshot is embedded. The transparent alpha assets (the ring and the subject cutout) are served through Next Image optimization as responsive AVIF/WebP: the current resize pipeline preserves the emitted-colour + intensity-matte alpha channel (checked against the source: alpha range intact, mean per-pixel difference below 1/255). `images.deviceSizes` is trimmed to the widths the layout actually uses, so a 250 px mobile slot never downloads a 1024 px master. Re-check the light theme if the assets are regenerated.

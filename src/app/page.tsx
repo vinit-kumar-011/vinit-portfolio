@@ -1,3 +1,4 @@
+import { getGitHubActivity } from "@/lib/github";
 import { CinematicHero } from "@/components/hero/CinematicHero";
 import { SectionContainer } from "@/components/layout/SectionContainer";
 import { SelectedWork } from "@/components/sections/SelectedWork";
@@ -13,7 +14,12 @@ import { ContactSection } from "@/components/sections/ContactSection";
  * The global footer is shared from the root layout; section order and ids follow
  * config/navigation.ts (pageSections), which the progress indicator and scroll-spy read.
  */
-export default function Home() {
+/** GitHub activity is cached and revalidated in the background (ISR). */
+export const revalidate = 3_600;
+
+export default async function Home() {
+  const activity = await getGitHubActivity();
+
   return (
     <main id="app-content" className="relative">
       <CinematicHero />
@@ -39,7 +45,7 @@ export default function Home() {
       </SectionContainer>
 
       <SectionContainer id="github" className="section-github">
-        <GitHubActivity />
+        <GitHubActivity activity={activity} />
       </SectionContainer>
 
       <SectionContainer id="contact" className="section-contact">

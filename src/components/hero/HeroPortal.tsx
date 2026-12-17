@@ -75,8 +75,8 @@ export function HeroPortal() {
             src="/assets/hero/portal-ring.webp"
             alt=""
             fill
-            priority
-            unoptimized
+            preload
+            fetchPriority="high"
             sizes="(min-width: 1024px) 30vw, 58vw"
             className="object-contain"
             style={{

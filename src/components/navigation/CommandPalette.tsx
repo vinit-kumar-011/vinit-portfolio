@@ -6,15 +6,16 @@ import { usePathname, useRouter } from "next/navigation";
 import { navLinks, pageSections } from "@/config/navigation";
 import { personal } from "@/config/personal";
 import { cn } from "@/lib/utils";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Search, Sun } from "lucide-react";
 
 type PaletteEntry = {
   id: string;
   label: string;
   hint: string;
+  group: "Sections" | "Pages" | "Appearance";
+  keywords: string;
   icon: ReactNode;
   run: () => void;
-  section?: boolean;
 };
 
 function sectionIcon() {
@@ -26,11 +27,29 @@ function sectionIcon() {
   );
 }
 
+function matches(entry: PaletteEntry, query: string): boolean {
+  if (!query) return true;
+  const needle = query.trim().toLowerCase();
+  if (!needle) return true;
+  return [entry.label, entry.hint, entry.keywords].some((field) =>
+    field.toLowerCase().includes(needle),
+  );
+}
+
+function rank(entry: PaletteEntry, query: string): number {
+  if (!query.trim()) return 0;
+  const needle = query.trim().toLowerCase();
+  if (entry.label.toLowerCase().startsWith(needle)) return 0;
+  if (entry.label.toLowerCase().includes(needle)) return 1;
+  if (entry.hint.toLowerCase().includes(needle)) return 2;
+  return 3;
+}
+
 /**
- * Command palette (⌘K / Ctrl+K). Full keyboard support: arrow keys move the
- * active entry, Enter activates it, Escape dismisses, and focus is restored
- * to the invoking control on close. Section links cover every rendered
- * homepage section; appearance controls complete the actions group.
+ * Command palette (⌘K / Ctrl+K). Type to filter every section, page and
+ * appearance action; arrow keys move the active entry, Enter activates it,
+ * Escape clears and dismisses, and focus is restored to the invoking control
+ * on close.
  */
 export function CommandPalette({
   open,
@@ -42,24 +61,29 @@ export function CommandPalette({
   const { theme, setTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
+  const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
 
-  // Adjust state on open (render-phase reset), so the active entry always
-  // starts at the top of the list when the palette reopens.
+  // Reset on open (render-phase reset), so the palette always starts clean.
   const [prevOpen, setPrevOpen] = useState(open);
   if (open !== prevOpen) {
     setPrevOpen(open);
-    if (open) setActiveIndex(0);
+    if (open) {
+      setActiveIndex(0);
+      setQuery("");
+    }
   }
 
   const sectionEntries: PaletteEntry[] = pageSections.map((section) => ({
     id: `section-${section.id}`,
     label: navLinks.find((link) => link.sectionId === section.id)?.label ?? section.label,
     hint: `/#${section.id}`,
+    group: "Sections",
+    keywords: `${section.id} ${section.label}`,
     icon: sectionIcon(),
-    section: true,
     run: () => {
       onClose();
       if (pathname === "/") {
@@ -76,6 +100,8 @@ export function CommandPalette({
       id: `page-${link.href}`,
       label: link.label,
       hint: link.href,
+      group: "Pages",
+      keywords: `${link.label} ${link.href}`,
       icon: sectionIcon(),
       run: () => {
         onClose();
@@ -88,6 +114,8 @@ export function CommandPalette({
       id: "theme-dark",
       label: "Dark theme",
       hint: "Appearance",
+      group: "Appearance",
+      keywords: "dark theme appearance mode",
       icon: <Moon className="h-3.5 w-3.5" />,
       run: () => {
         setTheme("dark");
@@ -98,6 +126,8 @@ export function CommandPalette({
       id: "theme-light",
       label: "Light theme",
       hint: "Appearance",
+      group: "Appearance",
+      keywords: "light theme appearance mode",
       icon: <Sun className="h-3.5 w-3.5" />,
       run: () => {
         setTheme("light");
@@ -108,6 +138,8 @@ export function CommandPalette({
       id: "system-theme",
       label: "System theme",
       hint: "Appearance",
+      group: "Appearance",
+      keywords: "system theme appearance auto",
       icon: <Moon className="h-3.5 w-3.5" />,
       run: () => {
         setTheme("system");
@@ -116,15 +148,41 @@ export function CommandPalette({
     },
   ];
 
-  const entries: PaletteEntry[] = [...sectionEntries, ...pageEntries, ...actionEntries];
+  const allEntries = [...sectionEntries, ...pageEntries, ...actionEntries];
+
+  const visibleEntries = allEntries
+    .map((entry) => ({ entry, rank: rank(entry, query) }))
+    .filter(({ entry }) => matches(entry, query))
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ entry }) => entry);
+
+  // Tasteful Easter egg: typing the magic word surfaces a hidden action.
+  const easterEggVisible = /konami|cheat|secret|↑↑|^42$/i.test(query);
+  const entries: PaletteEntry[] = easterEggVisible
+    ? [
+        {
+          id: "easter-egg",
+          label: "Activate the Konami code",
+          hint: "↑ ↑ ↓ ↓ ← → ← → B A",
+          group: "Appearance",
+          keywords: "konami cheat secret",
+          icon: <Search className="h-3.5 w-3.5" />,
+          run: () => {
+            window.dispatchEvent(new CustomEvent("vinit:easter-egg", { detail: { source: "palette" } }));
+            onClose();
+          },
+        },
+        ...visibleEntries,
+      ]
+    : visibleEntries;
 
   // Focus management: remember the invoking element, move focus into the
-  // palette, restore it on dismissal.
+  // search field, restore it on dismissal.
   useEffect(() => {
     if (!open) return;
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
     const raf = requestAnimationFrame(() => {
-      listRef.current?.focus();
+      inputRef.current?.focus();
     });
     return () => {
       cancelAnimationFrame(raf);
@@ -149,6 +207,21 @@ export function CommandPalette({
     node?.scrollIntoView({ block: "nearest" });
   }, [activeIndex]);
 
+  const onSearchKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((i) => (i + 1) % Math.max(entries.length, 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((i) => (i - 1 + Math.max(entries.length, 1)) % Math.max(entries.length, 1));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      entries[activeIndex]?.run();
+    }
+  };
+
+  const groups: Array<"Sections" | "Pages" | "Appearance"> = ["Sections", "Pages", "Appearance"];
+
   if (!open) return null;
 
   return (
@@ -171,15 +244,9 @@ export function CommandPalette({
           backdropFilter: "blur(28px)",
         }}
         onKeyDown={(e) => {
-          if (e.key === "ArrowDown") {
+          if (e.key === "Escape") {
             e.preventDefault();
-            setActiveIndex((i) => (i + 1) % entries.length);
-          } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            setActiveIndex((i) => (i - 1 + entries.length) % entries.length);
-          } else if (e.key === "Enter") {
-            e.preventDefault();
-            entries[activeIndex]?.run();
+            onClose();
           } else if (e.key === "Tab") {
             const focusables = e.currentTarget.querySelectorAll<HTMLElement>(
               'button:not([disabled]):not([tabindex="-1"]), a[href], input, [tabindex="0"]',
@@ -196,90 +263,79 @@ export function CommandPalette({
           }
         }}
       >
+        <div className="flex items-center gap-2.5 border-b px-4 py-3" style={{ borderColor: "var(--glass-border)" }}>
+          <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={onSearchKeyDown}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="palette-list"
+            aria-activedescendant={
+              entries[activeIndex] ? `palette-option-${entries[activeIndex].id}` : undefined
+            }
+            aria-label="Search actions"
+            placeholder="Search sections, pages and actions…"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            className="min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink outline-none placeholder:text-ink-muted"
+          />
+          <kbd className="font-mono text-[0.625rem] text-ink-soft" aria-hidden="true">esc</kbd>
+        </div>
+
         <div
           ref={listRef}
-          tabIndex={0}
+          id="palette-list"
           role="listbox"
           aria-label="Command palette actions"
-          aria-activedescendant={entries[activeIndex] ? `palette-option-${entries[activeIndex].id}` : undefined}
           className="max-h-[58vh] overflow-y-auto p-2 outline-none"
         >
-          <p className="px-3 py-2 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-            Sections
-          </p>
-          {sectionEntries.map((entry, index) => (
-            <button
-              key={entry.id}
-              id={`palette-option-${entry.id}`}
-              type="button"
-              role="option"
-              tabIndex={-1}
-              aria-selected={index === activeIndex}
-              data-index={index}
-              onMouseEnter={() => setActiveIndex(index)}
-              onClick={() => entry.run()}
-              className={cn(
-                "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.9375rem]",
-                index === activeIndex ? "bg-white/10 text-ink" : "text-ink-soft",
-              )}
-            >
-              {entry.icon}
-              <span className="flex-1">{entry.label}</span>
-              <span className="font-mono text-[0.625rem] text-ink-muted">{entry.hint}</span>
-            </button>
-          ))}
-          <p className="px-3 pb-1 pt-3 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-            Pages
-          </p>
-          {pageEntries.map((entry, offset) => {
-            const index = sectionEntries.length + offset;
+          {entries.length === 0 && (
+            <p className="px-3 py-6 text-center text-[0.875rem] text-ink-muted">
+              No actions match “{query}”.
+            </p>
+          )}
+
+          {groups.map((group) => {
+            const groupEntries = entries.filter((entry) => entry.group === group);
+            if (groupEntries.length === 0) return null;
             return (
-              <button
-                key={entry.id}
-                id={`palette-option-${entry.id}`}
-                type="button"
-                role="option"
-                tabIndex={-1}
-                aria-selected={index === activeIndex}
-                data-index={index}
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => entry.run()}
-                className={cn(
-                  "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.9375rem]",
-                  index === activeIndex ? "bg-white/10 text-ink" : "text-ink-soft",
-                )}
-              >
-                {entry.icon}
-                <span className="flex-1">{entry.label}</span>
-                <span className="font-mono text-[0.625rem] text-ink-muted">{entry.hint}</span>
-              </button>
-            );
-          })}
-          <p className="px-3 pb-1 pt-3 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-            Appearance
-          </p>
-          {actionEntries.map((entry, offset) => {
-            const index = sectionEntries.length + pageEntries.length + offset;
-            return (
-              <button
-                key={entry.id}
-                id={`palette-option-${entry.id}`}
-                type="button"
-                role="option"
-                tabIndex={-1}
-                aria-selected={index === activeIndex}
-                data-index={index}
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => entry.run()}
-                className={cn(
-                  "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.9375rem]",
-                  index === activeIndex ? "bg-white/10 text-ink" : "text-ink-soft",
-                )}
-              >
-                {entry.icon}
-                <span className="flex-1">{entry.label}</span>
-                <span className="font-mono text-[0.625rem] text-ink-muted">{entry.hint}</span>
-              </button>
+              <div key={group}>
+                <p className="px-3 py-2 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                  {group}
+                </p>
+                {groupEntries.map((entry) => {
+                  const index = entries.indexOf(entry);
+                  return (
+                    <button
+                      key={entry.id}
+                      id={`palette-option-${entry.id}`}
+                      type="button"
+                      role="option"
+                      tabIndex={-1}
+                      aria-selected={index === activeIndex}
+                      data-index={index}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      onClick={() => entry.run()}
+                      className={cn(
+                        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.9375rem]",
+                        index === activeIndex ? "bg-white/10 text-ink" : "text-ink-soft",
+                      )}
+                    >
+                      {entry.icon}
+                      <span className="flex-1">{entry.label}</span>
+                      <span className="font-mono text-[0.625rem] text-ink-muted">{entry.hint}</span>
+                    </button>
+                  );
+                })}
+              </div>
             );
           })}
         </div>

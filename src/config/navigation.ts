@@ -23,7 +23,7 @@ export const navLinks: NavLink[] = [
   { label: "Expertise", href: "/#expertise", enabled: true, showInNav: false, sectionId: "expertise" },
   { label: "About", href: "/about", enabled: true, showInNav: true, sectionId: "about" },
   { label: "Journey", href: "/#journey", enabled: true, showInNav: true, sectionId: "journey" },
-  { label: "Lab", href: "/#lab", enabled: true, showInNav: true, sectionId: "lab" },
+  { label: "Lab", href: "/lab", enabled: true, showInNav: true, sectionId: "lab" },
   { label: "GitHub", href: "/#github", enabled: true, showInNav: false, sectionId: "github" },
   { label: "Contact", href: "/contact", enabled: true, showInNav: true, sectionId: "contact" },
   { label: "Writing", href: "/writing", enabled: false, showInNav: false },

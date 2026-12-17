@@ -2,9 +2,9 @@
  * Engineering Lab experiment registry.
  *
  * The Lab showcases creative engineering experiments as they are verified
- * and published. `experiments` stays empty until genuine, publicly viewable
- * experiments exist — never render placeholder cards or nonfunctional
- * launch buttons. Private and unverified projects must never appear here.
+ * and published. Every entry here is a real, working interactive on /lab —
+ * never a placeholder card or a nonfunctional launch button. Private and
+ * unverified projects must never appear here.
  */
 
 export type LabCategory = {
@@ -18,7 +18,10 @@ export type Experiment = {
   title: string;
   category: string;
   summary: string;
-  link?: string;
+  /** In-page anchor on the Lab route. */
+  link: string;
+  /** Interactive, honest description of what the experiment actually does. */
+  capabilities: string[];
 };
 
 export const labCategories: LabCategory[] = [
@@ -49,5 +52,46 @@ export const labCategories: LabCategory[] = [
   },
 ];
 
-/** Verified, publicly viewable experiments. Currently none — being prepared. */
-export const experiments: Experiment[] = [];
+/** Verified, publicly viewable experiments — all live on /lab. */
+export const experiments: Experiment[] = [
+  {
+    id: "algorithm-visualizer",
+    title: "Algorithm Visualizer",
+    category: "algorithms",
+    summary:
+      "Watch bubble, selection, insertion, merge and quick sort move through real arrays, with comparisons and swaps counted as they happen.",
+    link: "/lab#algorithm-visualizer",
+    capabilities: [
+      "Five sorting algorithms with step-by-step execution",
+      "Adjustable array size and speed, plus single-step mode",
+      "Live comparison and swap counters",
+    ],
+  },
+  {
+    id: "knn-playground",
+    title: "KNN Playground",
+    category: "ml-experiments",
+    summary:
+      "A hands-on k-nearest-neighbours demo: place class points, choose k and a distance metric, then classify a query and inspect its neighbours.",
+    link: "/lab#knn-playground",
+    capabilities: [
+      "Click to add class points or place a query",
+      "Euclidean and Manhattan metrics, k from 1 to 15",
+      "Optional decision-region map and confidence readout",
+    ],
+  },
+  {
+    id: "dev-terminal",
+    title: "Developer Terminal",
+    category: "dev-tools",
+    summary:
+      "A read-only terminal that answers with real portfolio facts — skills, projects, socials and the Lab itself. Nothing is executed.",
+    link: "/lab#terminal",
+    capabilities: [
+      "Command palette of honest, locally answered commands",
+      "Keyboard history and a small set of Easter eggs",
+      "No shell, no network, no evaluation",
+    ],
+  },
+];
+
