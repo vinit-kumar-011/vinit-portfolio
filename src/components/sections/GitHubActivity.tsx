@@ -51,19 +51,25 @@ function RepoCard({ repo }: { repo: GitHubRepo }) {
                 {repo.language}
               </span>
             )}
-            <span className="flex items-center gap-1" aria-label={`${repo.stars} stars`}>
-              <Star className="h-3 w-3" aria-hidden="true" />
-              {repo.stars}
-            </span>
-            <span className="flex items-center gap-1" aria-label={`${repo.forks} forks`}>
-              <GitFork className="h-3 w-3" aria-hidden="true" />
-              {repo.forks}
-            </span>
+            {repo.stars > 0 && (
+              <span className="flex items-center gap-1" aria-label={`${repo.stars} stars`}>
+                <Star className="h-3 w-3" aria-hidden="true" />
+                {repo.stars}
+              </span>
+            )}
+            {repo.forks > 0 && (
+              <span className="flex items-center gap-1" aria-label={`${repo.forks} forks`}>
+                <GitFork className="h-3 w-3" aria-hidden="true" />
+                {repo.forks}
+              </span>
+            )}
           </span>
         </span>
-        <span className="line-clamp-2 text-[0.8125rem] leading-relaxed text-ink-soft">
-          {repo.description}
-        </span>
+        {repo.description && (
+          <span className="line-clamp-2 text-[0.8125rem] leading-relaxed text-ink-soft">
+            {repo.description}
+          </span>
+        )}
         <span className="text-[0.6875rem] text-ink-muted">
           Updated <time dateTime={repo.pushedAt}>{formatDate(repo.pushedAt)}</time>
         </span>
@@ -82,7 +88,7 @@ function RepoCard({ repo }: { repo: GitHubRepo }) {
  * commit total and no fabricated activity metric.
  */
 export function GitHubActivity({ activity }: { activity: GitHubActivity }) {
-  const { repos, profile, totalPublicRepos, events, source, syncedAt } = activity;
+  const { repos, profile, totalPublicRepos, pullRequests, pullRequestSource, source, syncedAt } = activity;
 
   const flagship = repos.filter((repo) =>
     FLAGSHIP_REPOS.includes(repo.name as (typeof FLAGSHIP_REPOS)[number]),
@@ -207,32 +213,27 @@ export function GitHubActivity({ activity }: { activity: GitHubActivity }) {
         <SectionReveal delay={0.16}>
           <div className="editorial-card p-6">
             <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-ink-muted">
-              Recent public activity
+              Selected merged pull requests
             </p>
-            {events.length > 0 ? (
-              <ol className="mt-4 space-y-3.5">
-                {events.map((event) => (
-                  <li key={event.id} className="flex gap-3">
-                    <span
-                      className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-flame"
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-[0.8125rem] leading-relaxed text-ink-soft">
-                        {event.summary}
-                      </span>
-                      <span className="mt-0.5 block font-mono text-[0.6875rem] text-ink-muted">
-                        <time dateTime={event.createdAt}>{formatDate(event.createdAt)}</time>
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="mt-4 text-[0.8125rem] leading-relaxed text-ink-soft">
-                No recent public events are available right now — the profile is the source of truth.
-              </p>
-            )}
+            <p className="mt-1.5 text-xs text-ink-muted">
+              {pullRequestSource === "live" ? "Recent public GitHub event data · merged only" : "Verified public merge records · event history is partial"}
+            </p>
+            <ol className="mt-4 space-y-4">
+              {pullRequests.map((pullRequest) => (
+                <li key={pullRequest.id} className="border-b pb-4 last:border-b-0 last:pb-0" style={{ borderColor: "var(--editorial-border)" }}>
+                  <a href={pullRequest.url} target="_blank" rel="noopener noreferrer" className="group text-[0.8125rem] font-semibold leading-relaxed text-ink transition-colors hover:text-flame">
+                    {pullRequest.title}<span className="ml-1 font-mono text-[0.6875rem] text-flame">#{pullRequest.number}</span>
+                  </a>
+                  <p className="mt-1 font-mono text-[0.6875rem] text-ink-muted">
+                    {pullRequest.repoName} · merged <time dateTime={pullRequest.mergedAt}>{formatDate(pullRequest.mergedAt)}</time>
+                  </p>
+                  {pullRequest.note && <p className="mt-1.5 text-[0.75rem] leading-relaxed text-ink-soft">{pullRequest.note}</p>}
+                </li>
+              ))}
+            </ol>
+            <a href={`${profile.url}?tab=repositories`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex text-[0.75rem] font-semibold text-flame underline-offset-4 hover:underline">
+              Browse repositories on GitHub
+            </a>
           </div>
         </SectionReveal>
 
