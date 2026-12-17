@@ -280,7 +280,8 @@ gh run watch $(gh run list --workflow=live-smoke.yml --limit 1 --json databaseId
 - [x] Domain added in Vercel; certificate shows **Valid**.
 - [x] `https://vinitdev.cv/` returns 200 with the security headers in §5.
 - [x] `https://vinitdev.cv/robots.txt` allows `/` and lists the sitemap.
-- [x] `https://vinitdev.cv/sitemap.xml` lists the seven indexable routes.
+- [x] `https://vinitdev.cv/sitemap.xml` lists all eight indexable routes (home,
+      projects, three case studies, lab, about, contact).
 - [x] `www` redirects to the apex.
 - [ ] Search Console verified and the sitemap submitted.
 - [ ] Social cards render (open `https://vinitdev.cv/opengraph-image` and a
