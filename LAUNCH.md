@@ -15,7 +15,7 @@ DNS changes and the production deployment require explicit owner approval
 | Canonical origin | `https://vinitdev.cv` |
 | Hosting | Vercel (Next.js native) |
 | Domain registrar | Ola.cv (do not transfer) |
-| DNS host | Cloudflare (records added in the Cloudflare DNS console) |
+| DNS host | Ola.cv nameservers (`ns1.hola.cv` / `ns2.hola.cv`) — records edited in the Ola.cv dashboard. Cloudflare appears only as the back-end infrastructure; there is no Cloudflare dashboard for this domain. |
 | Rendering | ISR/SSR — **no static export** |
 | Runtime env vars | `NEXT_PUBLIC_SITE_URL` (optional override), `VERCEL_ENV` (set by Vercel) |
 
@@ -59,9 +59,9 @@ Two consequences:
 1. **The apex has no address record at all**, so `https://vinitdev.cv` cannot
    currently resolve to anything. The canonical URL will not work until the
    apex record below exists.
-2. **`www` is pointed at Cloudflare, not at Vercel.** It is a Cloudflare
-   address record (likely proxied), so it will keep serving whatever Cloudflare
-   is configured to serve and will not reach Vercel until it is changed.
+2. **`www` points at Cloudflare anycast addresses, not at Vercel.** Vercel
+   reports `misconfigured: true` for it, so it will keep serving whatever those
+   addresses serve and will not reach Vercel until the record is changed.
 
 > The sandbox could not complete a TLS handshake to `www.vinitdev.cv`
 > (`SSL_ERROR_SYSCALL`). That is consistent with the sandbox's restricted
@@ -72,43 +72,72 @@ Two consequences:
 
 ## 3. Exact records Vercel needs
 
-Add these in the **Cloudflare DNS** console (the records live there; Ola.cv
-registration is untouched). Delete or repurpose the existing `www` A/AAAA
-records.
+**Read this section again before editing DNS** — the values below were read back
+from the live Vercel project on 2026-12-17 via `get_domain_config`, not copied
+from generic Vercel documentation. The project-specific CNAME in particular
+differs from the generic `cname.vercel-dns.com`.
 
-| Host | Type | Value | TTL | Proxy state |
-| --- | --- | --- | --- | --- |
-| `vinitdev.cv` | A | `76.76.21.21` | Auto | **DNS only** (grey cloud) |
-| `www` | CNAME | `cname.vercel-dns.com` | Auto | **DNS only** (grey cloud) |
+| Field | Value |
+| --- | --- |
+| Vercel project | `vinit-portfolio` (`prj_4w8yQJaSjUhG9NWLTyxkMuzd8qZc`) |
+| Domain status | `vinitdev.cv` added, **verified**, set as apex; `www.vinitdev.cv` added with a **308 redirect** to `vinitdev.cv` |
+| DNS service | `external`, nameservers `ns1.hola.cv` / `ns2.hola.cv` |
+| Current state | **misconfigured** — nothing points at Vercel yet |
 
-`76.76.21.21` is Vercel's documented apex address. Vercel also accepts
-`vinitdev.cv` as a CNAME to `cname.vercel-dns.com` (CNAME flattening); the A
-record above is the simpler, better-supported choice for Cloudflare.
+### Where to edit
 
-**Keep both records in DNS-only mode.** Vercel issues and renews the
-certificate itself; a proxied (orange-cloud) record makes Cloudflare terminate
-TLS instead, which works but removes Vercel's automatic renewal and hides the
-origin. If Cloudflare proxying is wanted later, enable it only after the
-certificate is valid and confirm the `Strict-Transport-Security` header still
-reaches browsers.
+The domain's authoritative nameservers are **`ns1.hola.cv` / `ns2.hola.cv`**,
+i.e. Ola.cv's own DNS. **Edit the records in the Ola.cv dashboard** (Domain →
+`vinitdev.cv` → DNS / Nameservers). Ola.cv uses Cloudflare infrastructure on the
+back end, but that does not give access to a Cloudflare dashboard — do not go
+looking for one. Leave the nameservers, registration and any unrelated records
+exactly as they are.
+
+### Records to set
+
+| Host | Type | Value | Notes |
+| --- | --- | --- | --- |
+| `vinitdev.cv` | A | `216.198.79.1` | Vercel's rank-1 recommended apex address for this project |
+| `vinitdev.cv` | A | `64.29.17.1` | Rank-1 secondary — add for redundancy, or omit for a single record |
+| `www` | CNAME | `bd88e62bd21180ab.vercel-dns-017.com` | **Project-specific** rank-1 target (ignore the trailing dot in the Ola.cv form) |
+
+Remove or repurpose the existing `www` A and AAAA records
+(`104.21.39.151`, `172.67.146.107`, `2606:4700:3033::6815:2797`,
+`2606:4700:3035::ac43:926b`) — a CNAME and an A record for the same host
+conflict.
+
+### Fallback values (only if the above are rejected)
+
+| Host | Type | Value |
+| --- | --- | --- |
+| `vinitdev.cv` | A | `76.76.21.21` (Vercel's classic apex address, rank 2) |
+| `www` | CNAME | `cname.vercel-dns.com` (generic, rank 2) |
+
+Prefer the rank-1 values. Vercel also accepts the apex as a CNAME to
+`bd88e62bd21180ab.vercel-dns-017.com` (CNAME flattening) if the Ola.cv DNS editor
+refuses an apex A record.
+
+**Do not proxy these records through any third-party CDN.** Vercel issues and
+renews the certificate itself; a proxied record terminates TLS elsewhere, which
+works but removes Vercel's automatic renewal and hides the origin.
 
 ### Order of operations
 
-1. In the Vercel dashboard: **Project → Settings → Domains → Add** both
-   `vinitdev.cv` and `www.vinitdev.cv`. Vercel shows the same records as a
-   checklist.
-2. Add the two records in Cloudflare DNS as above.
-3. Wait for propagation, then let Vercel verify. Vercel provisions a Let's
-   Encrypt certificate automatically once the records resolve to Vercel.
-4. Enable **www → apex redirect** in Vercel so `www.vinitdev.cv` lands on the
-   canonical apex. The site already declares the apex as canonical, so this
-   keeps link equity in one place.
+1. Domains are already added on the Vercel side (done 2026-12-17): `vinitdev.cv`
+   is the apex, `www.vinitdev.cv` redirects to it with a 308.
+2. Add the records in the **Ola.cv** DNS editor as above and remove the
+   conflicting `www` A/AAAA records.
+3. Wait for propagation. Vercel re-checks automatically and provisions a Let's
+   Encrypt certificate once the records resolve to Vercel — no further action
+   in the Vercel dashboard.
+4. Nothing else to enable: the www → apex redirect is already configured in
+   Vercel, and the site declares the apex as canonical.
 
 ### Verify before declaring success
 
 ```bash
-dig +short vinitdev.cv A            # expect 76.76.21.21
-dig +short www.vinitdev.cv CNAME    # expect cname.vercel-dns.com
+dig +short vinitdev.cv A            # expect 216.198.79.1 (and 64.29.17.1)
+dig +short www.vinitdev.cv CNAME    # expect bd88e62bd21180ab.vercel-dns-017.com
 curl -sI https://vinitdev.cv/ | head -20
 ```
 
@@ -213,10 +242,34 @@ sitemap are host-agnostic.
 
 ---
 
-## 8. Launch checklist
+## 8. Verifying a deployment
+
+A deployed URL cannot be checked from every network, so the repository ships an
+on-demand smoke harness. `.github/workflows/live-smoke.yml` is a manual
+`workflow_dispatch` that checks out the repo and runs, against a URL you
+supply:
+
+- `tests/stage-h-tests.mjs` — robots/sitemap, canonical origin, per-route
+  metadata, heading structure, JSON-LD, social-card dimensions, security headers
+  and the KNN label;
+- `tests/live-smoke.mjs` — every route, axe across all nine, theme switching and
+  persistence, homepage reveal settling, the algorithm visualizer, k-NN
+  playground and terminal, the command palette, mobile overflow and menu, plus
+  console / CSP / blocked-request health.
+
+Run it from GitHub (**Actions → Live smoke test → Run workflow**) or:
+
+```bash
+gh workflow run live-smoke.yml -f url=https://vinitdev.cv
+gh run watch $(gh run list --workflow=live-smoke.yml --limit 1 --json databaseId --jq '.[0].databaseId')
+```
+
+`PORTFOLIO_URL` / `BASE_URL` also work when running the scripts by hand.
+
+## 9. Launch checklist
 
 - [ ] Owner approval for the production deployment and DNS change (H.11 gate).
-- [ ] Both DNS records added in Cloudflare, DNS-only, `www` A/AAAA removed.
+- [ ] DNS records added in the **Ola.cv** dashboard, `www` A/AAAA removed.
 - [ ] Domain added in Vercel; certificate shows **Valid**.
 - [ ] `https://vinitdev.cv/` returns 200 with the security headers in §5.
 - [ ] `https://vinitdev.cv/robots.txt` allows `/` and lists the sitemap.
@@ -233,5 +286,5 @@ sitemap are host-agnostic.
 The code has no deployment state of its own. To roll back: redeploy the previous
 Vercel deployment (Vercel keeps them), or remove the domain from the project to
 stop serving `vinitdev.cv`. DNS changes are reversible by restoring the previous
-Cloudflare records — the `www` A/AAAA values are recorded in §2 for that
+DNS records — the current `www` A/AAAA values are recorded in §2 for that
 purpose.
