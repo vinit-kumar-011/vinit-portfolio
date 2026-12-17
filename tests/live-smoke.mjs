@@ -169,7 +169,41 @@ for (const route of ROUTES) {
   await page.setViewportSize({ width: 1280, height: 900 });
 }
 
-// 8. Console / CSP health.
+// 8. Custom-domain TLS and redirects (only meaningful for the production host;
+//    a Vercel preview alias has no www host or HTTP-to-HTTPS rule of its own).
+{
+  const host = new URL(BASE).hostname;
+  if (host === "vinitdev.cv") {
+    // `redirect: "manual"` keeps the redirect response so its status and
+    // Location header can be asserted; Node's fetch also validates the TLS
+    // certificate, which is what proves the domain's HTTPS is provisioned.
+    const probe = async (url) => {
+      try {
+        const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(30_000) });
+        return { status: response.status, location: response.headers.get("location") ?? "" };
+      } catch (error) {
+        return { status: 0, location: "", error: String(error).slice(0, 140) };
+      }
+    };
+    const redirectStatuses = [301, 302, 303, 307, 308];
+
+    const https = await probe("https://vinitdev.cv/");
+    check("custom domain serves over HTTPS with a valid certificate",
+      https.status === 200, `${https.status}${https.error ? ` — ${https.error}` : ""}`);
+
+    const http = await probe("http://vinitdev.cv/");
+    check("http redirects to https",
+      redirectStatuses.includes(http.status) && http.location.startsWith("https://vinitdev.cv"),
+      `${http.status} -> ${http.location || http.error}`);
+
+    const www = await probe("https://www.vinitdev.cv/");
+    check("www redirects to the apex domain",
+      redirectStatuses.includes(www.status) && www.location.includes("https://vinitdev.cv"),
+      `${www.status} -> ${www.location || www.error}`);
+  }
+}
+
+// 9. Console / CSP health.
 check("no uncaught page errors", pageErrors.length === 0, pageErrors.slice(0, 2).join(" | "));
 check("no browser console errors", consoleErrors.length === 0, consoleErrors.slice(0, 3).join(" | "));
 check("no Content Security Policy violations", cspViolations.length === 0, cspViolations.slice(0, 3).join(" | "));

@@ -255,7 +255,9 @@ supply:
 - `tests/live-smoke.mjs` — every route, axe across all nine, theme switching and
   persistence, homepage reveal settling, the algorithm visualizer, k-NN
   playground and terminal, the command palette, mobile overflow and menu, plus
-  console / CSP / blocked-request health.
+  console / CSP / blocked-request health. When the target is `vinitdev.cv` it
+  also asserts the HTTPS certificate, the HTTP→HTTPS redirect and the
+  www→apex redirect.
 
 Run it from GitHub (**Actions → Live smoke test → Run workflow**) or:
 
