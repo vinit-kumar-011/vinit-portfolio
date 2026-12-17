@@ -115,10 +115,10 @@ export function CinematicHero() {
 
         <div
           data-scroll-group="content"
-          className="pointer-events-none relative z-30 flex min-h-[100svh] flex-col px-[clamp(1.25rem,4.2vw,4.5rem)] pb-[clamp(1.15rem,2.6vh,2rem)] pt-[46svh] sm:pt-[42svh] md:pt-[40svh] lg:pt-[clamp(5.5rem,14vh,8.5rem)]"
+          className="pointer-events-none relative z-30 flex min-h-[100svh] flex-col px-[clamp(1.25rem,4.2vw,4.5rem)] pb-[clamp(1.15rem,2.6vh,2rem)] pt-[6.25rem] sm:pt-28 md:pt-32 lg:pt-[clamp(6.5rem,13vh,8.5rem)]"
         >
           <HeroIntroduction />
-          <div className="pointer-events-auto mt-auto w-full">
+          <div className="pointer-events-auto mt-8 w-full lg:mt-auto">
             <div className="w-full max-w-[38rem] lg:max-w-[41rem]">
               <HeroMetrics />
               <HeroTechStack />

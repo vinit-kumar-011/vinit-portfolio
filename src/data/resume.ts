@@ -8,6 +8,16 @@ export const resumeProfile = {
   targetRoles: ["Software engineering intern", "Frontend engineering intern"],
   summary:
     "Computer science student seeking a software engineering or frontend internship. Built React tools that help freelancers verify AI suggestions and students explore machine learning predictions.",
+  heroDescription:
+    "I build React interfaces that help people check AI suggestions and understand algorithms. I led the team behind BriefReady, a tool for turning unclear client requests into project briefs.",
+  story: {
+    engineeringDecision:
+      "In BriefReady, Gemini suggestions stay reviewable beside the original client message. Freelancers can compare a proposed requirement with its source before accepting it; AI output is a suggestion, not a client commitment.",
+    leadershipLesson:
+      "Leading a five-person team taught me to make ambiguous decisions discussable early: name the open question, agree what evidence would resolve it, and keep the next step clear.",
+    currentLearning:
+      "I’m currently building depth in frontend engineering and applied AI—especially accessible interaction, Motion and GSAP, and testing interfaces where AI suggestions need human review.",
+  },
   location: "Bhubaneswar, Odisha, India",
   email: "vk1991498@gmail.com",
   website: "https://vinitdev.cv",

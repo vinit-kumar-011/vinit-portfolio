@@ -1,58 +1,44 @@
-import { Code2, Trophy } from "lucide-react";
+import { ArrowUpRight, BrainCircuit } from "lucide-react";
 import { GithubIcon } from "@/components/ui/icons";
-import { personal } from "@/config/personal";
-import { featuredProjects } from "@/data/projects";
+import { resumeProfile } from "@/data/resume";
 
-const metricIcons = {
-  code: Code2,
-  trophy: Trophy,
-  github: GithubIcon,
-} as const;
+const links = [
+  {
+    label: "BriefReady case study",
+    href: resumeProfile.projects.find((project) => project.id === "briefready")!.caseStudy,
+    icon: ArrowUpRight,
+    external: false,
+  },
+  {
+    label: "Try the KNN demo",
+    href: "/lab#knn-playground",
+    icon: BrainCircuit,
+    external: false,
+  },
+  {
+    label: "GitHub profile",
+    href: resumeProfile.github,
+    icon: GithubIcon,
+    external: true,
+  },
+];
 
-const metricIconColor: Record<string, string> = {
-  code: "text-flame",
-  trophy: "text-gold",
-  github: "text-ink",
-};
-
-/**
- * Professional metrics strip. Numerical values must be verifiable — the
- * project count is resolved from the featured project data; entries without
- * verified figures use non-numerical wording (see config/personal.ts).
- * Icons sit in fixed optical boxes so the value baselines align.
- */
+/** Small, useful destinations replace uninformative vanity statistics. */
 export function HeroMetrics() {
   return (
-    <div data-entrance="metrics" className="flex flex-wrap items-center gap-x-5 gap-y-3 sm:gap-x-7">
-      {personal.metrics.map((metric, i) => {
-        const Icon = metricIcons[metric.icon];
-        const value =
-          metric.value === "auto:projects" ? String(featuredProjects.length) : metric.value;
-
-        return (
-          <div key={metric.id} className="flex items-center gap-3">
-            {i > 0 && (
-              <span
-                className="mr-2 hidden h-9 w-px sm:block"
-                style={{ background: "var(--divider)" }}
-                aria-hidden="true"
-              />
-            )}
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
-              <Icon
-                className={`h-[1.05rem] w-[1.05rem] ${metricIconColor[metric.icon]}`}
-                strokeWidth={1.9}
-              />
-            </span>
-            <div>
-              <p className="text-[1.28rem] font-bold leading-none text-ink">{value}</p>
-              <p className="mt-[0.38rem] text-[0.715rem] leading-none text-ink-soft">
-                {metric.label}
-              </p>
-            </div>
-          </div>
-        );
-      })}
-    </div>
+    <nav aria-label="Featured destinations" data-entrance="metrics" className="flex flex-wrap gap-x-5 gap-y-2.5">
+      {links.map(({ label, href, icon: Icon, external }) => (
+        <a
+          key={label}
+          href={href}
+          target={external ? "_blank" : undefined}
+          rel={external ? "noopener noreferrer" : undefined}
+          className="inline-flex min-h-10 items-center gap-2 rounded-full text-[0.8125rem] font-semibold text-ink-soft transition-colors hover:text-flame focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame"
+        >
+          <Icon className="h-4 w-4 text-flame" aria-hidden="true" />
+          {label}
+        </a>
+      ))}
+    </nav>
   );
 }

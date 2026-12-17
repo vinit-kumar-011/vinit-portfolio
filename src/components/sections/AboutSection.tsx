@@ -88,15 +88,21 @@ export function AboutSection() {
           <div className="mt-6 space-y-6">
             <div>
               <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-ink-muted">
-                Learning philosophy
+                Engineering decision
               </p>
-              <p className="mt-2 text-[0.9375rem] leading-[1.7] text-ink-soft">{about.philosophy}</p>
+              <p className="mt-2 text-[0.9375rem] leading-[1.7] text-ink-soft">{about.engineeringDecision}</p>
             </div>
             <div>
               <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-ink-muted">
-                Product mindset
+                Team leadership lesson
               </p>
-              <p className="mt-2 text-[0.9375rem] leading-[1.7] text-ink-soft">{about.productMindset}</p>
+              <p className="mt-2 text-[0.9375rem] leading-[1.7] text-ink-soft">{about.leadershipLesson}</p>
+            </div>
+            <div>
+              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-ink-muted">
+                Currently learning
+              </p>
+              <p className="mt-2 text-[0.9375rem] leading-[1.7] text-ink-soft">{about.learningDirection}</p>
             </div>
             <Link href="/about" className="inline-flex min-h-11 items-center gap-2 pt-1 text-sm font-semibold text-flame transition-opacity hover:opacity-75">
               More about me <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

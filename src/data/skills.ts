@@ -3,6 +3,7 @@
  * control reveals `extendedSkills`. Only technologies confirmed in the project
  * specification belong here — extend as the skill set is confirmed.
  */
+import { resumeProfile } from "@/data/resume";
 
 export type StackIcon =
   | "react"
@@ -29,8 +30,7 @@ export const heroStack: SkillItem[] = [
   { id: "ml", label: "Machine Learning", icon: "ml" },
 ];
 
-export const extendedSkills: { group: string; items: string[] }[] = [
-  { group: "Frontend", items: ["React", "Next.js", "TypeScript", "JavaScript"] },
-  { group: "Backend", items: ["Node.js", "SQL & Databases"] },
-  { group: "AI / ML", items: ["Python", "Machine Learning"] },
-];
+export const extendedSkills: { group: string; items: string[] }[] = resumeProfile.skills.map((group) => ({
+  group: group.category,
+  items: [...group.items],
+}));

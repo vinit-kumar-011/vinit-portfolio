@@ -1,25 +1,19 @@
+import { ArrowDownToLine } from "lucide-react";
 import { personal } from "@/config/personal";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 
-/**
- * Hero introduction — availability badge, mixed-style editorial headline,
- * supporting description and the two calls to action.
- *
- * Headline lines are wrapped in mask elements so the entrance stage can
- * reveal them line by line; CSS defaults keep them fully visible if motion
- * never initialises.
- */
+/** Content is server-rendered and remains visible if the background motion fails. */
 export function HeroIntroduction() {
-  const { headline, availability, description } = personal;
+  const { availability, description, role, name, resumePdfUrl } = personal;
 
   return (
     <div className="max-w-[42rem]">
       {availability.enabled && (
         <p
           data-entrance="badge"
-          className="flex items-center gap-2.5 text-[0.6875rem] font-semibold uppercase tracking-[0.22em] text-ink-soft"
+          className="flex items-center gap-2.5 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-ink-soft"
         >
-          <span className="relative flex h-2 w-2" aria-hidden="true">
+          <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-50" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
           </span>
@@ -27,45 +21,30 @@ export function HeroIntroduction() {
         </p>
       )}
 
-      <h1 className="mt-[1.05rem] text-[clamp(2.32rem,3.9vw,3.62rem)] font-bold leading-[1.055] tracking-[-0.024em] text-ink text-shadow-hero">
+      <h1 className="mt-4 text-[clamp(2.8rem,6.2vw,5.4rem)] font-bold leading-[0.98] tracking-[-0.055em] text-ink text-shadow-hero">
         <span className="mask-line">
-          <span className="mask-inner" data-entrance="headline-line">
-            {headline.intro}
-          </span>
-        </span>
-        <span className="mask-line">
-          <span className="mask-inner" data-entrance="headline-line">
-            {headline.emphasisA}
-            <span className="grad-flame font-serif text-[1.09em] font-normal italic tracking-[-0.004em]">
-              {headline.emphasisAItalic}
-            </span>
-          </span>
-        </span>
-        <span className="mask-line">
-          <span className="mask-inner" data-entrance="headline-line">
-            {headline.emphasisB}
-            <span className="grad-lavender font-serif text-[1.09em] font-normal italic tracking-[-0.004em]">
-              {headline.emphasisBItalic}
-            </span>
-          </span>
+          <span className="mask-inner" data-entrance="headline-line">{name}</span>
         </span>
       </h1>
+      <p className="mt-3 max-w-[38rem] font-serif text-[clamp(1.35rem,2.6vw,2rem)] italic leading-[1.15] text-flame text-shadow-hero">
+        {role}
+      </p>
 
-      <div
+      <p
         data-entrance="description"
-        className="mt-[1.35rem] max-w-[24rem] text-[0.9375rem] leading-[1.72] text-ink-soft xl:max-w-[28rem] 2xl:max-w-[30.75rem]"
+        className="mt-4 max-w-[35rem] text-[0.9375rem] leading-[1.72] text-ink-soft sm:text-base"
       >
         {description}
-      </div>
+      </p>
 
       <div
         data-entrance="cta"
-        className="pointer-events-auto mt-[2.05rem] flex flex-wrap items-center gap-3.5"
+        className="pointer-events-auto mt-6 flex flex-wrap items-center gap-3"
       >
         <MagneticButton>
           <a
             href="#work"
-            className="inline-flex items-center gap-2.5 rounded-full px-[1.65rem] py-[0.88rem] text-[0.9375rem] font-semibold shadow-[0_14px_34px_-12px_rgba(255,161,92,0.6)] transition-transform duration-300 hover:-translate-y-0.5"
+            className="inline-flex min-h-12 items-center gap-2.5 rounded-full px-6 py-3 text-[0.9375rem] font-semibold shadow-[0_14px_34px_-12px_rgba(255,161,92,0.6)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame"
             style={{ background: "var(--grad-flame)", color: "var(--btn-primary-text)" }}
           >
             <svg viewBox="0 0 12 12" className="h-[0.65rem] w-[0.65rem]" aria-hidden="true">
@@ -75,18 +54,13 @@ export function HeroIntroduction() {
           </a>
         </MagneticButton>
         <a
-          href="/Vinit_Kumar_Resume.pdf"
+          href={resumePdfUrl}
           download="Vinit_Kumar_Resume.pdf"
-          className="inline-flex min-h-11 items-center rounded-full border px-[1.2rem] py-3 text-[0.875rem] font-semibold text-ink-soft transition-colors hover:border-flame hover:text-flame focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame"
-          style={{ borderColor: "color-mix(in srgb, var(--text-primary) 26%, transparent)" }}
+          className="inline-flex min-h-12 items-center gap-2 rounded-full border px-5 py-3 text-[0.875rem] font-semibold text-ink transition-colors hover:border-flame hover:text-flame focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame"
+          style={{ borderColor: "color-mix(in srgb, var(--text-primary) 40%, transparent)" }}
         >
+          <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
           Download résumé (PDF)
-        </a>
-        <a
-          href="/about"
-          className="inline-flex min-h-11 items-center rounded-full px-3 py-3 text-[0.875rem] font-semibold text-ink-soft underline decoration-ink-muted/50 underline-offset-4 transition-colors hover:text-flame focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame"
-        >
-          About Me
         </a>
       </div>
     </div>

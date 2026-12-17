@@ -5,12 +5,13 @@ import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 import { ProfilePageJsonLd } from "@/components/StructuredData";
 import { personal } from "@/config/personal";
 import { extendedSkills } from "@/data/skills";
+import { resumeProfile } from "@/data/resume";
 import { siteUrl } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Learn about Vinit Kumar, a B.Tech Computer Science and Engineering undergraduate interested in full-stack development, AI/ML and thoughtful product work.",
+    "Meet Vinit Kumar, a frontend-focused software developer interested in applied AI, accessible interfaces and clear, evidence-backed product decisions.",
   ...(siteUrl ? { alternates: { canonical: "/about" } } : {}),
   openGraph: {
     title: "About · Vinit Kumar",
@@ -46,7 +47,7 @@ export default function AboutPage() {
                   <BookOpen className="h-4 w-4 text-flame" aria-hidden="true" />
                   <span>Education</span>
                 </dt>
-                <dd className="col-start-2 mt-1 text-sm leading-relaxed text-ink-soft">{personal.education}</dd>
+                <dd className="col-start-2 mt-1 text-sm leading-relaxed text-ink-soft">{resumeProfile.education.institution}<br />{resumeProfile.education.degree}<br />Expected {resumeProfile.education.expectedGraduation}</dd>
               </div>
               <div className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-3">
                 <dt className="col-span-2 grid grid-cols-[1rem_minmax(0,1fr)] gap-x-3 text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-ink-muted">
@@ -66,15 +67,15 @@ export default function AboutPage() {
           </div>
           <div className="grid gap-7 sm:grid-cols-2">
             <article className="editorial-card p-5 sm:p-6">
-              <p className="font-mono text-[0.625rem] uppercase tracking-[0.17em] text-flame">01 / Learning</p>
-              <p className="mt-4 text-[0.9375rem] leading-[1.8] text-ink-soft">{about.philosophy}</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-[0.17em] text-flame">01 / Engineering decision</p>
+              <p className="mt-4 text-[0.9375rem] leading-[1.8] text-ink-soft">{about.engineeringDecision}</p>
             </article>
             <article className="editorial-card p-5 sm:p-6">
-              <p className="font-mono text-[0.625rem] uppercase tracking-[0.17em] text-flame">02 / Product craft</p>
-              <p className="mt-4 text-[0.9375rem] leading-[1.8] text-ink-soft">{about.productMindset}</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-[0.17em] text-flame">02 / Team leadership</p>
+              <p className="mt-4 text-[0.9375rem] leading-[1.8] text-ink-soft">{about.leadershipLesson}</p>
             </article>
             <article className="editorial-card p-5 sm:p-6">
-              <p className="font-mono text-[0.625rem] uppercase tracking-[0.17em] text-flame">03 / Direction</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-[0.17em] text-flame">03 / Currently learning</p>
               <p className="mt-4 text-[0.9375rem] leading-[1.8] text-ink-soft">{about.learningDirection}</p>
             </article>
             <article className="editorial-card p-5 sm:p-6">
