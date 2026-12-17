@@ -13,7 +13,7 @@ export function EngineeringLab() {
   return (
     <div>
       <SectionHeading
-        eyebrow="05 / ENGINEERING LAB"
+        eyebrow="03 / ENGINEERING LAB"
         lines={[<>Where curiosity becomes <em className="font-serif font-normal italic text-flame">code.</em></>]}
         supporting="Small experiments in algorithms, interface motion, machine learning and system design — the playground where curiosity turns into working code."
       />

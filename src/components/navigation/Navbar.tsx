@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, Search } from "lucide-react";
 import { navLinks, pageSections } from "@/config/navigation";
@@ -10,6 +10,13 @@ import { cn } from "@/lib/utils";
 import { CommandPalette } from "./CommandPalette";
 import { MobileMenu } from "./MobileMenu";
 import { ThemeToggle } from "./ThemeToggle";
+
+const subscribePlatform = () => () => {};
+const serverShortcut = () => "⌘K";
+function platformShortcut() {
+  const platform = navigator.platform.toLowerCase();
+  return /mac|iphone|ipad|ipod/.test(platform) ? "⌘K" : "Ctrl K";
+}
 
 /**
  * Minimal floating navigation. Transparent over the hero, frosted after
@@ -21,6 +28,7 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [active, setActive] = useState("home");
+  const shortcutLabel = useSyncExternalStore(subscribePlatform, platformShortcut, serverShortcut);
   const pathname = usePathname();
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const closePalette = useCallback(() => setPaletteOpen(false), []);
@@ -141,10 +149,10 @@ export function Navbar() {
               type="button"
               onClick={() => setPaletteOpen(true)}
               className="glass-tile h-10 gap-2 px-3 text-ink-soft hover:text-ink"
-              aria-label="Open command palette ⌘K"
+              aria-label={`Open command palette ${shortcutLabel}`}
             >
               <Search className="h-[0.95rem] w-[0.95rem]" strokeWidth={2} />
-              <kbd className="font-mono text-[0.625rem] text-ink-soft">⌘K</kbd>
+              <kbd className="font-mono text-[0.625rem] text-ink-soft">{shortcutLabel}</kbd>
             </button>
 
             <ThemeToggle />
@@ -156,7 +164,7 @@ export function Navbar() {
                 border: "1px solid color-mix(in srgb, var(--text-primary) 26%, transparent)",
               }}
             >
-              Resume
+              Résumé
               <ArrowUpRight className="h-[0.85rem] w-[0.85rem] text-flame" strokeWidth={2.2} />
             </a>
 

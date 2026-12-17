@@ -9,12 +9,7 @@ import { EngineeringLab } from "@/components/sections/EngineeringLab";
 import { GitHubActivity } from "@/components/sections/GitHubActivity";
 import { ContactSection } from "@/components/sections/ContactSection";
 
-/**
- * The complete cinematic homepage — hero plus seven editorial sections.
- * The global footer is shared from the root layout; section order and ids follow
- * config/navigation.ts (pageSections), which the progress indicator and scroll-spy read.
- */
-/** GitHub activity is cached and revalidated in the background (ISR). */
+/** Recruiter-first homepage sequence; detailed pages remain independently linkable. */
 export const revalidate = 3_600;
 
 export default async function Home() {
@@ -28,20 +23,19 @@ export default async function Home() {
         <SelectedWork />
       </SectionContainer>
 
-      <SectionContainer id="expertise" className="section-expertise">
-        <TechnicalExpertise />
+      <SectionContainer id="lab" className="section-lab">
+        <EngineeringLab />
       </SectionContainer>
 
       <SectionContainer id="about" className="section-about">
         <AboutSection />
+        <div id="expertise" className="mt-20 scroll-mt-24 border-t pt-12 lg:mt-28 lg:pt-16" style={{ borderColor: "var(--divider)" }}>
+          <TechnicalExpertise />
+        </div>
       </SectionContainer>
 
       <SectionContainer id="journey" className="section-journey">
         <DeveloperJourney />
-      </SectionContainer>
-
-      <SectionContainer id="lab" className="section-lab">
-        <EngineeringLab />
       </SectionContainer>
 
       <SectionContainer id="github" className="section-github">
@@ -51,7 +45,6 @@ export default async function Home() {
       <SectionContainer id="contact" className="section-contact">
         <ContactSection />
       </SectionContainer>
-
     </main>
   );
 }

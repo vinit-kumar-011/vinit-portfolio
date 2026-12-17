@@ -17,7 +17,7 @@ export function AboutSection() {
     <div className="grid gap-12 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-16">
       <div>
         <SectionReveal>
-          <p className="eyebrow">03 / ABOUT ME</p>
+          <p className="eyebrow">04 / ABOUT ME &amp; SKILLS</p>
         </SectionReveal>
         <h2 className="mt-4 text-[clamp(2.55rem,5.2vw,4.15rem)] font-bold leading-[1.04] tracking-[-0.035em] text-ink">
           <span className="mask-line">

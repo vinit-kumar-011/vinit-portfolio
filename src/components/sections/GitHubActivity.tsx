@@ -104,7 +104,7 @@ export function GitHubActivity({ activity }: { activity: GitHubActivity }) {
     <div className="grid gap-10 lg:grid-cols-[minmax(0,54fr)_minmax(0,46fr)] lg:gap-14">
       <div>
         <SectionHeading
-          eyebrow="06 / ENGINEERING ACTIVITY"
+          eyebrow="07 / ENGINEERING ACTIVITY"
           lines={[<>The work behind the <em className="font-serif font-normal italic text-flame">work.</em></>]}
           supporting="I build in public whenever I can. My GitHub is where experiments, iterations and open engineering work live — from labour-market intelligence to AI-assisted products."
         />

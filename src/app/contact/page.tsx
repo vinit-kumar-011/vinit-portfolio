@@ -30,7 +30,8 @@ export default function ContactPage() {
               <span className="block font-serif font-normal italic text-flame">clear conversation.</span>
             </h1>
             <p className="mt-6 max-w-[42rem] text-[clamp(1rem,1.6vw,1.2rem)] leading-[1.8] text-ink-soft">{personal.contactIntro}</p>
-            <p className="mt-3 max-w-[40rem] text-sm leading-[1.8] text-ink-muted">For an internship, project discussion or collaboration, please use one of the confirmed channels below. There is no form that pretends to submit on your behalf.</p>
+            <p className="mt-3 max-w-[40rem] text-sm leading-[1.8] text-ink-muted">For an internship, project discussion or collaboration, please use one of the confirmed channels below.</p>
+            <div className="mt-6"><EmailActions compact /></div>
           </div>
 
           <aside className="editorial-card-strong p-6 sm:p-7" aria-label="Contact details">
@@ -57,19 +58,6 @@ export default function ContactPage() {
             </Link>
           </aside>
         </header>
-
-        <section className="mt-16 grid gap-8 border-t pt-10 lg:mt-20 lg:grid-cols-[minmax(12rem,0.62fr)_minmax(0,1.38fr)] lg:gap-16" style={{ borderColor: "var(--divider)" }} aria-labelledby="contact-email-title">
-          <div>
-            <p className="eyebrow">01 / EMAIL</p>
-            <h2 id="contact-email-title" className="mt-3 text-[clamp(1.7rem,4vw,2.55rem)] font-semibold tracking-[-0.04em] text-ink">A direct line.</h2>
-            <p className="mt-3 max-w-[25rem] text-sm leading-[1.8] text-ink-muted">Use your email application, or copy the confirmed address with the accessible control.</p>
-          </div>
-          <div className="editorial-card-strong flex flex-col justify-center gap-5 p-6 sm:p-8">
-            <p className="font-mono text-[0.625rem] uppercase tracking-[0.18em] text-ink-muted">Open to internships &amp; collaborations</p>
-            <EmailActions />
-            <p className="text-[0.6875rem] leading-relaxed text-ink-muted">Copy feedback is announced to screen readers. If clipboard access is blocked, the address remains selectable above.</p>
-          </div>
-        </section>
 
         <section className="mt-14 grid gap-4 sm:grid-cols-2" aria-label="Other confirmed contact channels">
           <a href={personal.linkedin} target="_blank" rel="noopener noreferrer" className="editorial-card group flex min-h-28 items-center justify-between gap-4 p-5 transition-colors hover:border-flame sm:p-6" style={{ borderColor: "var(--editorial-border)" }}>

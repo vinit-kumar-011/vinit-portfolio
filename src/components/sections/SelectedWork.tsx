@@ -31,7 +31,7 @@ export function SelectedWork() {
   return (
     <div className="relative">
       <SectionHeading
-        eyebrow="01 / SELECTED WORK"
+        eyebrow="02 / SELECTED WORK"
         lines={[<>Built with <em className="font-serif font-normal italic text-flame">purpose.</em></>]}
         supporting="A small selection of software work, with roles, evidence and prototype boundaries in view."
       />

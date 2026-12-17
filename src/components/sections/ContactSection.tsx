@@ -18,7 +18,7 @@ export function ContactSection() {
   return (
     <div className="relative">
       <SectionReveal>
-        <p className="eyebrow">07 / GET IN TOUCH</p>
+        <p className="eyebrow">08 / GET IN TOUCH</p>
       </SectionReveal>
 
       <h2 className="mt-5 text-[clamp(2.9rem,7.4vw,5.6rem)] font-bold leading-[1.02] tracking-[-0.04em] text-ink">

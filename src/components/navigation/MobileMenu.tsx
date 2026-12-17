@@ -87,7 +87,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
         </div>
 
         <ul className="mt-[clamp(2.5rem,9vh,5rem)] flex flex-col gap-[clamp(0.75rem,2.2vh,1.45rem)]">
-          {navLinks.map((link, i) => (
+          {navLinks.filter((link) => link.showInNav).map((link, i) => (
             <li key={link.label}>
               {link.enabled ? (
                 <Link
@@ -118,7 +118,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
             className="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[0.9375rem] font-semibold"
             style={{ background: "var(--grad-flame)", color: "var(--btn-primary-text)" }}
           >
-            Resume
+            Résumé
             <ArrowUpRight className="h-[0.95rem] w-[0.95rem]" strokeWidth={2.2} />
           </a>
         </div>

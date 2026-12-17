@@ -210,7 +210,7 @@ export function TechnicalExpertise() {
   return (
     <div>
       <SectionHeading
-        eyebrow="02 / TECHNICAL EXPERTISE"
+        eyebrow="05 / TECHNICAL EXPERTISE"
         lines={[<>My engineering <em className="font-serif font-normal italic text-flame">toolkit.</em></>]}
         supporting="A practical toolkit built through products, hackathons and hands-on engineering work — not a list of logos, but the capabilities I use to ship."
       />
@@ -219,8 +219,8 @@ export function TechnicalExpertise() {
         <SectionReveal className="md:col-span-7 md:row-span-2">
           <BentoCard
             title="Software Engineering"
-            chips={["React", "Next.js", "TypeScript", "API integration", "Responsive web applications"]}
-            detail="Full-stack application development with modern React tooling: component architecture, typed contracts, integrated APIs and responsive interfaces built to stay maintainable. React, Next.js and TypeScript power this portfolio itself."
+            chips={["React", "Next.js", "TypeScript", "Tailwind CSS", "Responsive web design"]}
+            detail="Frontend engineering with React, Next.js and TypeScript, supported by responsive web design and Tailwind CSS. This portfolio and the BriefReady workspace are concrete examples."
             visual={<CodeVisual />}
             className="h-full"
           />
@@ -229,8 +229,8 @@ export function TechnicalExpertise() {
         <SectionReveal delay={0.06} className="md:col-span-5">
           <BentoCard
             title="AI & Machine Learning"
-            chips={["Python", "Machine Learning", "AI integration", "Predictive analytics", "Structured AI outputs"]}
-            detail="Practical ML and AI integration: structured outputs, predictive analytics and model-assisted workflows grounded in real data pipelines. Focused on applied engineering — not research claims."
+            chips={["Python", "Gemini API", "K-nearest neighbors", "AI suggestion review"]}
+            detail="Applied AI includes Gemini suggestions in BriefReady, where people compare each proposal with the original client message. The KNN playground visualizes an algorithm; it is not a claim of ML research work."
             visual={<DataVisual />}
             accent="lavender"
           />
@@ -239,8 +239,8 @@ export function TechnicalExpertise() {
         <SectionReveal delay={0.1} className="md:col-span-5">
           <BentoCard
             title="Backend & Data"
-            chips={["FastAPI", "Flask", "PostgreSQL", "Supabase", "MySQL", "REST APIs"]}
-            detail="Data ingestion pipelines, typed API layers and relational modelling — from Supabase-backed prototypes to FastAPI services with SQL and NoSQL persistence, including validation and automated test suites."
+            chips={["FastAPI", "REST APIs", "PostgreSQL", "Supabase", "SQLAlchemy"]}
+            detail="API and data work includes the SHRAMIK FastAPI foundation and REST contracts, plus the PostgreSQL, Supabase and SQLAlchemy tools listed in my résumé."
             visual={<PipelineVisual />}
             accent="emerald"
           />
@@ -249,8 +249,8 @@ export function TechnicalExpertise() {
         <SectionReveal delay={0.06} className="md:col-span-4">
           <BentoCard
             title="Engineering Tools"
-            chips={["Git", "GitHub", "Testing", "Deployment workflows"]}
-            detail="Version control discipline, review-ready workflows, automated testing with Jest and Playwright, and deployment pipelines with GitHub Actions and Vercel."
+            chips={["Vitest", "Playwright", "pytest", "Git", "GitHub Actions", "Vercel"]}
+            detail="The résumé lists Vitest, Playwright and pytest, together with Git, GitHub Actions and Vercel. SHRAMIK includes four pytest cases; BriefReady lists 10 frontend regression tests."
             visual={<CommitVisual />}
             accent="ice"
           />
