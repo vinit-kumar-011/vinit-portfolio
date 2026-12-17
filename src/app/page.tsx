@@ -1,6 +1,5 @@
 import { CinematicHero } from "@/components/hero/CinematicHero";
 import { SectionContainer } from "@/components/layout/SectionContainer";
-import { Footer } from "@/components/layout/Footer";
 import { SelectedWork } from "@/components/sections/SelectedWork";
 import { TechnicalExpertise } from "@/components/sections/TechnicalExpertise";
 import { AboutSection } from "@/components/sections/AboutSection";
@@ -10,9 +9,9 @@ import { GitHubActivity } from "@/components/sections/GitHubActivity";
 import { ContactSection } from "@/components/sections/ContactSection";
 
 /**
- * The complete cinematic homepage — hero plus seven editorial sections and
- * the global footer. Section order and ids follow config/navigation.ts
- * (pageSections), which the progress indicator and scroll-spy read.
+ * The complete cinematic homepage — hero plus seven editorial sections.
+ * The global footer is shared from the root layout; section order and ids follow
+ * config/navigation.ts (pageSections), which the progress indicator and scroll-spy read.
  */
 export default function Home() {
   return (
@@ -47,7 +46,6 @@ export default function Home() {
         <ContactSection />
       </SectionContainer>
 
-      <Footer />
     </main>
   );
 }

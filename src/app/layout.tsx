@@ -5,7 +5,9 @@ import localFont from "next/font/local";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 import { ProjectDialogProvider } from "@/components/projects/ProjectPreviewDialog";
 import { Navbar } from "@/components/navigation/Navbar";
+import { Footer } from "@/components/layout/Footer";
 import { personal } from "@/config/personal";
+import { siteUrl } from "@/config/site";
 import "./globals.css";
 
 const instrumentSerif = localFont({
@@ -26,13 +28,19 @@ const instrumentSerif = localFont({
 });
 
 export const metadata: Metadata = {
-  title: `${personal.name} — ${personal.role}`,
+  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
+  title: {
+    default: `${personal.name} — ${personal.role}`,
+    template: `%s | ${personal.name}`,
+  },
   description: personal.description,
   authors: [{ name: personal.name }],
+  ...(siteUrl ? { alternates: { canonical: "/" } } : {}),
   openGraph: {
     title: `${personal.name} — ${personal.role}`,
     description: personal.description,
     type: "website",
+    ...(siteUrl ? { url: siteUrl } : {}),
   },
 };
 
@@ -55,8 +63,10 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <ThemeProvider>
           <ProjectDialogProvider>
+            <a className="skip-link" href="#app-content">Skip to main content</a>
             <Navbar />
             {children}
+            <Footer />
           </ProjectDialogProvider>
         </ThemeProvider>
       </body>

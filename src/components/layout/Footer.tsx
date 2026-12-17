@@ -2,9 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { navLinks, pageSections } from "@/config/navigation";
+import { homepageSectionHref, navLinks, pageSections } from "@/config/navigation";
 import { personal } from "@/config/personal";
 import { ThemeToggle } from "@/components/navigation/ThemeToggle";
+import { GithubIcon, LinkedinIcon, MailIcon } from "@/components/ui/icons";
 
 const emptySubscribe = () => () => {};
 
@@ -52,23 +53,18 @@ export function Footer() {
               <a
                 key={social.id}
                 href={social.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open ${personal.wordmark} ${social.label} profile`}
+                target={social.icon === "mail" ? undefined : "_blank"}
+                rel={social.icon === "mail" ? undefined : "noopener noreferrer"}
+                aria-label={social.icon === "mail" ? `Email ${personal.name}` : `Open ${personal.name} ${social.label} profile`}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors hover:border-flame hover:text-flame"
                 style={{ borderColor: "var(--editorial-border)" }}
               >
                 {social.icon === "github" ? (
-                  <svg viewBox="0 0 16 16" className="h-[1.05rem] w-[1.05rem]" aria-hidden="true">
-                    <path
-                      fill="currentColor"
-                      d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-                    />
-                  </svg>
+                  <GithubIcon className="h-[1.05rem] w-[1.05rem]" />
+                ) : social.icon === "linkedin" ? (
+                  <LinkedinIcon className="h-[1.05rem] w-[1.05rem]" />
                 ) : (
-                  <svg viewBox="0 0 16 16" className="h-[1.05rem] w-[1.05rem]" aria-hidden="true">
-                    <circle cx="8" cy="8" r="6.2" stroke="currentColor" strokeWidth="1.5" fill="none" />
-                  </svg>
+                  <MailIcon className="h-[1.05rem] w-[1.05rem]" aria-hidden="true" />
                 )}
               </a>
             ))}
@@ -84,12 +80,12 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5">
               {pageSections.map((section) => (
                 <li key={section.id}>
-                  <a
-                    href={`#${section.id}`}
+                  <Link
+                    href={homepageSectionHref(section.id)}
                     className="text-[0.875rem] text-ink-soft transition-colors hover:text-flame"
                   >
                     {section.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -100,19 +96,21 @@ export function Footer() {
             </p>
             <ul className="mt-4 space-y-2.5">
               {navLinks
-                .filter((link) => !link.enabled)
+                .filter((link) => link.enabled && !link.href.includes("#") && link.href !== "/")
                 .map((link) => (
                   <li key={link.label}>
-                    <span
-                      className="text-[0.875rem] text-ink-muted"
-                      title="Coming soon — this page is not available yet"
-                      aria-disabled="true"
-                    >
-                      {link.label}{" "}
-                      <span className="text-[0.6875rem] uppercase tracking-[0.12em]">(soon)</span>
-                    </span>
+                    <Link href={link.href} className="text-[0.875rem] text-ink-soft transition-colors hover:text-flame">
+                      {link.label}
+                    </Link>
                   </li>
                 ))}
+              {navLinks.filter((link) => !link.enabled).map((link) => (
+                <li key={link.label}>
+                  <span className="text-[0.875rem] text-ink-muted" aria-disabled="true">
+                    {link.label} <span className="text-[0.6875rem] uppercase tracking-[0.12em]">(soon)</span>
+                  </span>
+                </li>
+              ))}
               <li>
                 <Link
                   href={personal.resumeUrl}
@@ -130,7 +128,8 @@ export function Footer() {
             <button
               type="button"
               onClick={() => {
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
               }}
               className="mt-8 inline-flex items-center gap-2 text-[0.8125rem] font-semibold text-ink-soft transition-colors hover:text-flame"
               aria-label="Back to top"

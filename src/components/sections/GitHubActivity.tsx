@@ -37,7 +37,6 @@ export function GitHubActivity() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-[0.875rem] font-semibold text-ink transition-colors hover:border-flame hover:text-flame"
               style={{ borderColor: "color-mix(in srgb, var(--text-primary) 26%, transparent)" }}
-              aria-label="Open GitHub profile vinit-kumar-011"
             >
               <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
                 <path
@@ -57,7 +56,6 @@ export function GitHubActivity() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="editorial-card group flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:border-flame"
-                  aria-label={`Open ${repo.name} repository`}
                 >
                   <span>
                     <span className="font-mono text-[0.875rem] font-semibold text-ink transition-colors group-hover:text-flame">

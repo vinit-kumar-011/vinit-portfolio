@@ -66,10 +66,8 @@ export function SelectedWork() {
             contribution={active.contribution}
             maturity={active.maturity}
             stack={active.stack}
-            links={{
-              repo: active.links.repo,
-              demo: active.links.demo,
-            }}
+            links={active.links}
+            demoNote={active.demoNote}
             onPreview={() => dialog.open(active.id)}
           />
 
@@ -82,13 +80,14 @@ export function SelectedWork() {
                   key={project.id}
                   type="button"
                   onClick={() => bringToFront(project.id)}
-                  aria-label={`Show ${project.name} in front of the stack`}
                   aria-pressed={isActive}
+                  data-project-selection={project.id}
                   className={`rounded-full border px-3.5 py-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.14em] transition-colors ${
                     isActive ? "border-flame text-flame" : "text-ink-muted hover:text-ink"
                   }`}
                   style={{ borderColor: isActive ? "var(--flame)" : "var(--editorial-border)" }}
                 >
+                  <span className="sr-only">Show {project.name} in front of the stack · </span>
                   {String(index + 1).padStart(2, "0")} {project.name}
                 </button>
               );

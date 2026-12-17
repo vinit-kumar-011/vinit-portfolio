@@ -91,7 +91,7 @@ const browser = await chromium.launch();
   check("stack: three independent keyed cards", (await cards.count()) === 3);
 
   const frontLabel = () =>
-    stack.locator('[role="button"][aria-label^="Open"]').first().getAttribute("aria-label");
+    stack.locator('[role="button"][data-project-id][aria-pressed="true"]').getAttribute("data-project-name");
   const infoName = () => page.locator("#work h3").first().textContent();
 
   check("stack: default front = SHRAMIK", (await frontLabel())?.includes("SHRAMIK") ?? false);
@@ -119,18 +119,16 @@ const browser = await chromium.launch();
     await page.locator(`#work button[aria-label="Show ${i % 2 ? "next" : "previous"} project"]`).click();
   }
   await page.waitForTimeout(400);
-  const labelsAfter = await cards.evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
-  check("rapid clicks: still exactly 3 cards", labelsAfter.length === 3, String(labelsAfter.length));
-  const opens = labelsAfter.filter((l) => l?.startsWith("Open")).length;
-  check("rapid clicks: exactly one front card", opens === 1, String(opens));
-  const names = ["SHRAMIK", "BriefReady", "PolarLog"];
+  const names = await cards.evaluateAll((els) => els.map((element) => element.getAttribute("data-project-name")));
+  check("rapid clicks: still exactly 3 cards", names.length === 3, String(names.length));
+  const frontNow = await frontLabel();
+  check("rapid clicks: exactly one front card", (await stack.locator('[data-project-id][aria-pressed="true"]').count()) === 1, String(frontNow));
   check(
     "rapid clicks: circular ordering intact (each project exactly once)",
-    names.every((n) => labelsAfter.filter((l) => l?.includes(n)).length === 1),
-    JSON.stringify(labelsAfter),
+    ["SHRAMIK", "BriefReady", "PolarLog"].every((name) => names.filter((candidate) => candidate === name).length === 1),
+    JSON.stringify(names),
   );
   const infoNow = await infoName();
-  const frontNow = await frontLabel();
   check(
     "rapid clicks: info still matches front card",
     Boolean(infoNow) && Boolean(frontNow) && frontNow.includes(infoNow.trim()),
@@ -138,7 +136,7 @@ const browser = await chromium.launch();
   );
 
   // Direct selection
-  await page.locator('#work button[aria-label="Show BriefReady in front of the stack"]').click();
+  await page.locator('#work button[data-project-selection="briefready"]').click();
   await page.waitForTimeout(150);
   check("direct selection: BriefReady to front", (await frontLabel())?.includes("BriefReady") ?? false);
 
@@ -163,7 +161,7 @@ const browser = await chromium.launch();
   check("swipe: drag left advances to PolarLog", (await frontLabel())?.includes("PolarLog") ?? false, String(await frontLabel()));
 
   // Front card click opens the project dialog
-  await stack.locator('[role="button"][aria-label^="Open"]').first().click();
+  await stack.locator('[role="button"][data-project-id][aria-pressed="true"]').click();
   await page.waitForSelector('[role="dialog"][aria-labelledby]', { timeout: 2500 });
   const dialog = page.locator('[role="dialog"][aria-labelledby]');
   check("stack: front card opens project dialog", await dialog.isVisible());
@@ -185,14 +183,14 @@ const browser = await chromium.launch();
   await page.goto(BASE, { waitUntil: "load" });
   await page.waitForTimeout(600);
 
-  await page.locator('#home button[aria-label="Open BriefReady project preview"]').click();
+  await page.getByRole("button", { name: "Open BriefReady project preview" }).click();
   await page.waitForSelector('[role="dialog"][aria-labelledby]', { timeout: 2500 });
   let dialog = page.locator('[role="dialog"][aria-labelledby]');
   let text = await dialog.textContent();
   check("hero panel dialog: opens (BriefReady)", text.includes("BriefReady"));
   check(
     "dialog: exact BriefReady maturity wording",
-    text.includes("Functional hackathon prototype with documented backend deployment and integration testing"),
+    text.includes("Release candidate — contract v4.1.2; the repository records 40 PASS / 0 FAIL / 0 SKIP backend gates, while integrated browser and full production acceptance remain unverified"),
   );
   check(
     "dialog: exact BriefReady contribution wording",
@@ -256,13 +254,13 @@ const browser = await chromium.launch();
   check("palette: Enter activates + closes", (await palette.count()) === 0);
 
   // Escape closes and focus is restored to the invoking control
-  await page.locator('header button[aria-label="Open command palette"]').click();
+  await page.locator('header button[aria-label^="Open command palette"]').click();
   await page.waitForSelector('[role="dialog"][aria-label="Command palette"]', { timeout: 2500 });
   await page.keyboard.press("Escape");
   await page.waitForTimeout(250);
   check("palette: Escape dismisses", (await page.locator('[role="dialog"][aria-label="Command palette"]').count()) === 0);
   const focusedLabel = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
-  check("palette: focus restored to invoking control", focusedLabel === "Open command palette", String(focusedLabel));
+  check("palette: focus restored to invoking control", focusedLabel?.startsWith("Open command palette"), String(focusedLabel));
 
   // Palette contains Expertise + GitHub entries (kept out of the compact nav)
   await page.keyboard.press("Control+k");
@@ -296,7 +294,8 @@ const browser = await chromium.launch();
 
   // Contact honesty
   check("contact: GitHub CTA present", (await page.locator('#contact a[href*="github.com"]').count()) >= 1);
-  check("contact: no email/LinkedIn invented", !text.includes("mailto:") && !text.includes("linkedin.com"));
+  check("contact: confirmed email is published", (await page.locator('#contact a[href="mailto:vk1991498@gmail.com"]').count()) === 1);
+  check("contact: confirmed LinkedIn profile is linked", (await page.locator('#contact a[href="https://www.linkedin.com/in/vinit-kumar-smd011/"]').count()) === 1);
   check("contact: résumé placeholder communicated", text.includes("Document coming soon"));
 
   // Journey honesty
@@ -313,7 +312,7 @@ const browser = await chromium.launch();
   const footer = page.locator("footer");
   check("footer: dynamic year present", (await footer.textContent()).includes("2026"));
   check("footer: back-to-top control", (await footer.locator('button[aria-label="Back to top"]').count()) === 1);
-  check("footer: 8 section links", (await footer.locator('nav[aria-label="Footer navigation"] a[href^="#"]').count()) >= 8);
+  check("footer: 8 homepage section links work from any route", (await footer.locator('nav[aria-label="Footer navigation"] a[href^="/#"]').count()) >= 8);
   check("footer: Writing marked soon", (await footer.textContent()).includes("Writing"));
 
   // Expanded project details (progressive disclosure) exposes verified facts

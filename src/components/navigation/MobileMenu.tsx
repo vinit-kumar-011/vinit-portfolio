@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { navLinks } from "@/config/navigation";
 import { personal } from "@/config/personal";
@@ -14,27 +14,58 @@ type MobileMenuProps = {
 
 /** Full-screen animated menu overlay for compact viewports. */
 export function MobileMenu({ open, onClose }: MobileMenuProps) {
-  useEffect(() => {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const invokingElementRef = useRef<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    invokingElementRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const dialog = document.querySelector<HTMLElement>("[data-mobile-menu]");
+      const focusables = dialog?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusables?.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog?.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
+      requestAnimationFrame(() => invokingElementRef.current?.focus());
     };
   }, [open, onClose]);
 
   return (
     <div
+      id="mobile-menu"
       className={cn(
         "fixed inset-0 z-[100] transition-opacity duration-300 lg:hidden",
         open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
       )}
-      role="dialog"
-      aria-modal="true"
+      role={open ? "dialog" : undefined}
+      aria-modal={open ? "true" : undefined}
+      aria-hidden={!open}
+      inert={!open}
+      data-mobile-menu
       aria-label="Menu"
     >
       <div className="absolute inset-0" style={{ background: "var(--bg)" }} />
@@ -45,6 +76,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
             <span className="text-flame">.</span>
           </span>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             className="glass-tile h-10 w-10 text-ink"
@@ -82,6 +114,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
         <div className="mt-auto">
           <a
             href={personal.resumeUrl}
+            onClick={onClose}
             className="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[0.9375rem] font-semibold"
             style={{ background: "var(--grad-flame)", color: "var(--btn-primary-text)" }}
           >

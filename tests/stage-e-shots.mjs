@@ -47,13 +47,13 @@ async function shoot(theme, viewport, suffix) {
     // Stack front states: capture each project in front.
     await page.locator("#work").scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
-    for (const name of ["SHRAMIK", "BriefReady", "PolarLog"]) {
-      await page.locator(`#work button[aria-label*="${name} in front"]`).click();
+    for (const [name, id] of [["SHRAMIK", "shramik"], ["BriefReady", "briefready"], ["PolarLog", "polarlog"]]) {
+      await page.locator(`#work button[data-project-selection="${id}"]`).click();
       await page.waitForTimeout(650);
       await page.screenshot({ path: `tests/shots/stage-e-stack-${name.toLowerCase()}-front.png` });
     }
     // Open the dialog for the record.
-    await page.locator('#work [role="group"] [role="button"][aria-label^="Open"]').first().click();
+    await page.locator('#work [role="group"] [role="button"][aria-pressed="true"]').click();
     await page.waitForSelector('[role="dialog"][aria-labelledby]');
     await page.waitForTimeout(500);
     await page.screenshot({ path: "tests/shots/stage-e-stack-dialog.png" });

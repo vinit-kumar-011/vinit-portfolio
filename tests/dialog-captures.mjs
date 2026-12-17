@@ -8,7 +8,7 @@ await page.goto("http://localhost:3000", { waitUntil: "load" });
 await page.waitForTimeout(600);
 
 for (const [id, name] of [["shramik", "SHRAMIK"], ["polarlog", "PolarLog"]]) {
-  await page.locator(`#home button[aria-label="Open ${name} project preview"]`).click();
+  await page.getByRole("button", { name: `Open ${name} project preview` }).click();
   await page.waitForSelector('[role="dialog"][aria-labelledby]', { timeout: 2000 });
   await page.waitForTimeout(350);
   await page.screenshot({ path: `/tmp/dialog-${id}.png` });

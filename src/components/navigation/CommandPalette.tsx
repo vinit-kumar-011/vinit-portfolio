@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { navLinks } from "@/config/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { navLinks, pageSections } from "@/config/navigation";
 import { personal } from "@/config/personal";
 import { cn } from "@/lib/utils";
 import { Moon, Sun } from "lucide-react";
@@ -39,6 +40,8 @@ export function CommandPalette({
   onClose: () => void;
 }) {
   const { theme, setTheme } = useTheme();
+  const router = useRouter();
+  const pathname = usePathname();
   const [activeIndex, setActiveIndex] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
@@ -51,17 +54,32 @@ export function CommandPalette({
     if (open) setActiveIndex(0);
   }
 
-  const sectionEntries: PaletteEntry[] = navLinks
-    .filter((l) => l.enabled)
+  const sectionEntries: PaletteEntry[] = pageSections.map((section) => ({
+    id: `section-${section.id}`,
+    label: navLinks.find((link) => link.sectionId === section.id)?.label ?? section.label,
+    hint: `/#${section.id}`,
+    icon: sectionIcon(),
+    section: true,
+    run: () => {
+      onClose();
+      if (pathname === "/") {
+        window.location.hash = `#${section.id}`;
+      } else {
+        router.push(`/#${section.id}`);
+      }
+    },
+  }));
+
+  const pageEntries: PaletteEntry[] = navLinks
+    .filter((link) => link.enabled && !link.href.includes("#") && link.href !== "/")
     .map((link) => ({
-      id: `section-${link.href}`,
+      id: `page-${link.href}`,
       label: link.label,
       hint: link.href,
       icon: sectionIcon(),
-      section: true,
       run: () => {
-        window.location.hash = link.href;
         onClose();
+        router.push(link.href);
       },
     }));
 
@@ -98,7 +116,7 @@ export function CommandPalette({
     },
   ];
 
-  const entries: PaletteEntry[] = [...sectionEntries, ...actionEntries];
+  const entries: PaletteEntry[] = [...sectionEntries, ...pageEntries, ...actionEntries];
 
   // Focus management: remember the invoking element, move focus into the
   // palette, restore it on dismissal.
@@ -162,6 +180,19 @@ export function CommandPalette({
           } else if (e.key === "Enter") {
             e.preventDefault();
             entries[activeIndex]?.run();
+          } else if (e.key === "Tab") {
+            const focusables = e.currentTarget.querySelectorAll<HTMLElement>(
+              'button:not([disabled]):not([tabindex="-1"]), a[href], input, [tabindex="0"]',
+            );
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last?.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first?.focus();
+            }
           }
         }}
       >
@@ -170,6 +201,7 @@ export function CommandPalette({
           tabIndex={0}
           role="listbox"
           aria-label="Command palette actions"
+          aria-activedescendant={entries[activeIndex] ? `palette-option-${entries[activeIndex].id}` : undefined}
           className="max-h-[58vh] overflow-y-auto p-2 outline-none"
         >
           <p className="px-3 py-2 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">
@@ -178,8 +210,10 @@ export function CommandPalette({
           {sectionEntries.map((entry, index) => (
             <button
               key={entry.id}
+              id={`palette-option-${entry.id}`}
               type="button"
               role="option"
+              tabIndex={-1}
               aria-selected={index === activeIndex}
               data-index={index}
               onMouseEnter={() => setActiveIndex(index)}
@@ -195,15 +229,44 @@ export function CommandPalette({
             </button>
           ))}
           <p className="px-3 pb-1 pt-3 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-            Appearance
+            Pages
           </p>
-          {actionEntries.map((entry, offset) => {
+          {pageEntries.map((entry, offset) => {
             const index = sectionEntries.length + offset;
             return (
               <button
                 key={entry.id}
+                id={`palette-option-${entry.id}`}
                 type="button"
                 role="option"
+                tabIndex={-1}
+                aria-selected={index === activeIndex}
+                data-index={index}
+                onMouseEnter={() => setActiveIndex(index)}
+                onClick={() => entry.run()}
+                className={cn(
+                  "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.9375rem]",
+                  index === activeIndex ? "bg-white/10 text-ink" : "text-ink-soft",
+                )}
+              >
+                {entry.icon}
+                <span className="flex-1">{entry.label}</span>
+                <span className="font-mono text-[0.625rem] text-ink-muted">{entry.hint}</span>
+              </button>
+            );
+          })}
+          <p className="px-3 pb-1 pt-3 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+            Appearance
+          </p>
+          {actionEntries.map((entry, offset) => {
+            const index = sectionEntries.length + pageEntries.length + offset;
+            return (
+              <button
+                key={entry.id}
+                id={`palette-option-${entry.id}`}
+                type="button"
+                role="option"
+                tabIndex={-1}
                 aria-selected={index === activeIndex}
                 data-index={index}
                 onMouseEnter={() => setActiveIndex(index)}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 type ActiveProjectDetailsProps = {
   index: number;
@@ -13,7 +14,8 @@ type ActiveProjectDetailsProps = {
   contribution: string;
   maturity: string;
   stack: string[];
-  links: { repo?: string; demo?: string };
+  links: { caseStudy: string; repo: string; demo?: string };
+  demoNote?: string;
   onPreview: () => void;
 };
 
@@ -34,6 +36,7 @@ export function ActiveProjectDetails({
   maturity,
   stack,
   links,
+  demoNote,
   onPreview,
 }: ActiveProjectDetailsProps) {
   const [expanded, setExpanded] = useState(false);
@@ -126,6 +129,16 @@ export function ActiveProjectDetails({
             <path d="M3 9 9 3M4 3h5v5" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />
           </svg>
         </button>
+        <Link
+          href={links.caseStudy}
+          className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-[0.875rem] font-semibold text-ink transition-colors hover:border-flame hover:text-flame"
+          style={{ borderColor: "var(--editorial-border)" }}
+        >
+          Case study
+          <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" aria-hidden="true">
+            <path d="M3 9 9 3M4 3h5v5" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          </svg>
+        </Link>
         {links.repo && (
           <a
             href={links.repo}
@@ -133,7 +146,7 @@ export function ActiveProjectDetails({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-[0.875rem] font-semibold text-ink transition-colors hover:border-flame hover:text-flame"
             style={{ borderColor: "color-mix(in srgb, var(--text-primary) 26%, transparent)" }}
-            aria-label={`Open ${name} repository`}
+
           >
             Repository
             <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" aria-hidden="true">
@@ -148,7 +161,7 @@ export function ActiveProjectDetails({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-[0.875rem] font-semibold text-ink transition-colors hover:border-flame hover:text-flame"
             style={{ borderColor: "color-mix(in srgb, var(--text-primary) 26%, transparent)" }}
-            aria-label={`Open ${name} live demo`}
+            aria-describedby={demoNote ? "project-demo-note" : undefined}
           >
             Live demo
             <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" aria-hidden="true">
@@ -157,6 +170,11 @@ export function ActiveProjectDetails({
           </a>
         )}
       </div>
+      {demoNote && (
+        <p id="project-demo-note" className="mt-3 max-w-[34rem] text-[0.6875rem] leading-relaxed text-ink-muted">
+          {demoNote}
+        </p>
+      )}
     </div>
   );
 }
