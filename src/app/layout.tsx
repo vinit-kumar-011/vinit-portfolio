@@ -7,6 +7,7 @@ import { ProjectDialogProvider } from "@/components/projects/ProjectPreviewDialo
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { EasterEgg } from "@/components/EasterEgg";
+import { PersonJsonLd, WebsiteJsonLd } from "@/components/StructuredData";
 import { personal } from "@/config/personal";
 import { siteUrl } from "@/config/site";
 import "./globals.css";
@@ -28,33 +29,57 @@ const instrumentSerif = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
-  title: {
-    default: `${personal.name} — ${personal.role}`,
-    template: `%s | ${personal.name}`,
-  },
-  description: personal.description,
-  authors: [{ name: personal.name }],
-  ...(siteUrl ? { alternates: { canonical: "/" } } : {}),
-  openGraph: {
-    title: `${personal.name} — ${personal.role}`,
+/**
+ * Preview deployments (Vercel preview env) never index, so Google does not
+ * duplicate the canonical production URL. Production keeps the default
+ * (indexable) behaviour.
+ */
+export function generateMetadata(): Metadata {
+  const preview = process.env.VERCEL_ENV === "preview";
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: `${personal.name} — ${personal.role}`,
+      template: `%s | ${personal.name}`,
+    },
     description: personal.description,
-    type: "website",
-    ...(siteUrl ? { url: siteUrl } : {}),
-  },
-  twitter: {
-    card: "summary",
-    title: `${personal.name} — ${personal.role}`,
-    description: personal.description,
-  },
-};
+    authors: [{ name: personal.name, url: siteUrl }],
+    creator: personal.name,
+    publisher: personal.name,
+    applicationName: `${personal.name} — ${personal.role}`,
+    alternates: { canonical: "/" },
+    openGraph: {
+      title: `${personal.name} — ${personal.role}`,
+      description: personal.description,
+      type: "website",
+      url: siteUrl,
+      siteName: personal.name,
+      locale: "en_US",
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${personal.name} — ${personal.role}` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${personal.name} — ${personal.role}`,
+      description: personal.description,
+      images: ["/opengraph-image"],
+    },
+    icons: { icon: "/icon.svg" },
+    robots: preview
+      ? { index: false, follow: false, nocache: true }
+      : {
+          index: true,
+          follow: true,
+          googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+        },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#090b10" },
     { media: "(prefers-color-scheme: light)", color: "#f4efe7" },
   ],
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({
@@ -76,6 +101,8 @@ export default function RootLayout({
             <EasterEgg />
           </ProjectDialogProvider>
         </ThemeProvider>
+        <PersonJsonLd />
+        <WebsiteJsonLd />
       </body>
     </html>
   );

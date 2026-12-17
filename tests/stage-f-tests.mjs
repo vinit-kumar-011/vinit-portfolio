@@ -217,8 +217,12 @@ for (const theme of ["dark", "light"]) {
   check("sitemap.xml route responds", sitemap.status() === 200, String(sitemap.status()));
   check("theme bootstrap remains executable in server HTML", /<script\b[^>]*\btype="text\/javascript"/.test(homeHtml));
   const canonical = await page.locator('link[rel="canonical"]').getAttribute("href").catch(() => null);
-  const configured = process.env.NEXT_PUBLIC_SITE_URL;
-  check("canonical host is never fabricated", !canonical || (configured && canonical.startsWith(new URL(configured).origin)), canonical ?? "omitted until production origin is configured");
+  const configured = process.env.NEXT_PUBLIC_SITE_URL ?? "https://vinitdev.cv";
+  check(
+    "canonical host matches the configured production origin",
+    Boolean(canonical) && canonical.startsWith(new URL(configured).origin),
+    canonical ?? "omitted until production origin is configured",
+  );
 }
 
 check("no uncaught browser page errors", pageErrors.length === 0, pageErrors.slice(0, 2).join(" | "));

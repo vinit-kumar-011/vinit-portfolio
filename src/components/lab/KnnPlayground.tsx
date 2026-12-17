@@ -179,7 +179,7 @@ export function KnnPlayground() {
             role="img"
             aria-label={
               result
-                ? `k-nearest-neighbours plot. Query classified as class ${CLUSTER_NAMES[result.predicted]} with ${Math.round(result.confidence * 100)} percent confidence using k equals ${k}.`
+                ? `k-nearest-neighbours plot. Query classified as class ${CLUSTER_NAMES[result.predicted]} with a ${Math.round(result.confidence * 100)} percent neighbour vote share using k equals ${k}.`
                 : "k-nearest-neighbours plot. Click to add a query point; use arrow keys to move it."
             }
             className="lab-plot mt-6 w-full cursor-crosshair rounded-xl border outline-none focus-visible:ring-2 focus-visible:ring-flame"
@@ -263,7 +263,7 @@ export function KnnPlayground() {
               </p>
             </div>
             <div>
-              <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">Confidence</p>
+              <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">Neighbour vote share</p>
               <p className="mt-1 font-mono text-[1.35rem] text-ink">
                 {result ? `${Math.round(result.confidence * 100)}%` : "—"}
               </p>

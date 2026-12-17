@@ -74,3 +74,4 @@ jobs:
           node tests/interactions.mjs
           node tests/motion-tests.mjs
           node tests/stage-g-tests.mjs
+          node tests/stage-h-tests.mjs

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Check, ChevronRight, CircleHelp, FlaskConical, Layers3, Mail, Minus, ShieldCheck } from "lucide-react";
 import { CaseStudyWalkthrough } from "@/components/projects/CaseStudyWalkthrough";
 import { ProjectArtwork } from "@/components/projects/ProjectArtwork";
+import { BreadcrumbJsonLd, CreativeWorkJsonLd } from "@/components/StructuredData";
 import { projectsById, featuredProjects, type ProjectId } from "@/data/projects";
 import { caseStudies } from "@/data/case-studies";
 import { personal } from "@/config/personal";
@@ -24,14 +25,23 @@ export async function generateMetadata({
   if (!project || !study) return { title: "Project not found" };
 
   const description = `${project.name}: ${study.positioning}`;
+  const ogTitle = `${project.name} case study`;
   return {
-    title: `${project.name} case study`,
+    title: ogTitle,
     description,
-    ...(siteUrl ? { alternates: { canonical: project.links.caseStudy } } : {}),
+    alternates: { canonical: project.links.caseStudy },
     openGraph: {
       title: `${project.name} · Vinit Kumar`,
       description,
       type: "article",
+      url: `${siteUrl}${project.links.caseStudy}`,
+      images: [{ url: `/projects/${project.id}/opengraph-image`, width: 1200, height: 630, alt: ogTitle }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.name} · Vinit Kumar`,
+      description,
+      images: [`/projects/${project.id}/opengraph-image`],
     },
   };
 }
@@ -81,6 +91,14 @@ export default async function ProjectCaseStudyPage({
   return (
     <main id="app-content" className="min-h-screen px-6 pb-24 pt-28 sm:px-10 lg:px-16 lg:pt-36">
       <article className="mx-auto w-full max-w-[76rem]">
+        <BreadcrumbJsonLd name={project.name} path={project.links.caseStudy} parent="Projects" />
+        <CreativeWorkJsonLd
+          name={project.name}
+          path={project.links.caseStudy}
+          description={study.positioning}
+          stack={project.stack}
+          author={project.id === "shramik" ? personal.name : null}
+        />
         <nav aria-label="Breadcrumb" className="mb-9">
           <ol className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
             <li><Link href="/" className="transition-colors hover:text-flame">Home</Link></li>
