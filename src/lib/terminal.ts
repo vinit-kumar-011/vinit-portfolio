@@ -5,6 +5,7 @@
  * executed or sent over the network — the "shell" is a fixed dispatch table.
  */
 import { personal } from "@/config/personal";
+import { resumeProfile } from "@/data/resume";
 import { featuredProjects } from "@/data/projects";
 import { extendedSkills } from "@/data/skills";
 import { experiments } from "@/data/experiments";
@@ -41,6 +42,7 @@ export function runTerminalCommand(rawInput: string, ctx: TerminalContext): Term
           "  skills         Confirmed technology list",
           "  projects       Selected projects and their real maturity",
           "  socials        Verified public profiles",
+          "  resume         HTML résumé and PDF download links",
           "  lab            Experiments living on /lab",
           "  theme          theme dark · theme light",
           "  echo <text>    Print text back",
@@ -88,6 +90,17 @@ export function runTerminalCommand(rawInput: string, ctx: TerminalContext): Term
         lines: personal.socials.map((social) => `${social.label.padEnd(8)} ${social.url}`),
       };
 
+    case "resume":
+    case "cv":
+      return {
+        lines: [
+          `${personal.name} — ${personal.role}`,
+          `HTML résumé: ${personal.resumeUrl}`,
+          `PDF download: ${personal.resumePdfUrl}`,
+          `Contact: ${personal.email}`,
+        ],
+      };
+
     case "lab":
     case "experiments":
       return {
@@ -127,16 +140,20 @@ export function runTerminalCommand(rawInput: string, ctx: TerminalContext): Term
 
     case "ls":
       return {
-        lines: ["portfolio/   lab/   about/   contact/", "resume.txt  (coming soon)"],
+        lines: ["portfolio/   projects/   lab/   about/   contact/", "resume.txt"],
       };
 
     case "cat":
       return {
-        lines: [
-          args[0] === "resume.txt"
-            ? "The résumé document has not been supplied yet — this placeholder stays honest."
-            : `cat: ${args[0] ?? ""}: no such file in this playground.`,
-        ],
+        lines: args[0] === "resume.txt"
+          ? [
+              `${personal.name} — ${personal.role}`,
+              `Education: ${personal.education} · expected ${resumeProfile.education.expectedGraduation}`,
+              `HTML résumé: ${personal.resumeUrl}`,
+              `Download PDF: ${personal.resumePdfUrl}`,
+              `Email: ${personal.email}`,
+            ]
+          : [`cat: ${args[0] ?? ""}: no such file in this playground.`],
       };
 
     case "sudo":

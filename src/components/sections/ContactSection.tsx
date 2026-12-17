@@ -66,15 +66,7 @@ export function ContactSection() {
             className="inline-flex items-center gap-2 rounded-full border px-7 py-3.5 text-[0.9375rem] font-semibold text-ink transition-colors hover:border-flame hover:text-flame"
             style={{ borderColor: "color-mix(in srgb, var(--text-primary) 26%, transparent)" }}
           >
-            Résumé
-            {personal.resumeIsPlaceholder && (
-              <span
-                className="rounded-full px-2 py-0.5 text-[0.5625rem] font-semibold uppercase tracking-[0.14em]"
-                style={{ background: "var(--editorial-fill)", color: "var(--text-secondary)" }}
-              >
-                Document coming soon
-              </span>
-            )}
+            View résumé
           </a>
         </div>
       </SectionReveal>

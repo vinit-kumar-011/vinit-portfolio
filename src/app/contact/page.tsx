@@ -52,7 +52,7 @@ export default function ContactPage() {
               </div>
             </dl>
             <Link href={personal.resumeUrl} className="mt-6 inline-flex min-h-10 items-center gap-2 border-t pt-4 text-[0.8125rem] font-semibold text-ink-soft transition-colors hover:text-flame" style={{ borderColor: "var(--editorial-border)" }}>
-              Résumé {personal.resumeIsPlaceholder ? <span className="font-normal text-ink-muted">(document not supplied)</span> : null}
+              View résumé
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </aside>

@@ -74,16 +74,20 @@ export function HeroIntroduction() {
             Explore My Work
           </a>
         </MagneticButton>
-        <span
-          aria-disabled="true"
-          title="Arriving in a later stage"
-          className="inline-flex cursor-default items-center rounded-full px-[1.65rem] py-[0.88rem] text-[0.9375rem] font-semibold text-ink-soft opacity-80"
-          style={{
-            border: "1px solid color-mix(in srgb, var(--text-primary) 26%, transparent)",
-          }}
+        <a
+          href="/Vinit_Kumar_Resume.pdf"
+          download="Vinit_Kumar_Resume.pdf"
+          className="inline-flex min-h-11 items-center rounded-full border px-[1.2rem] py-3 text-[0.875rem] font-semibold text-ink-soft transition-colors hover:border-flame hover:text-flame focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame"
+          style={{ borderColor: "color-mix(in srgb, var(--text-primary) 26%, transparent)" }}
+        >
+          Download résumé (PDF)
+        </a>
+        <a
+          href="/about"
+          className="inline-flex min-h-11 items-center rounded-full px-3 py-3 text-[0.875rem] font-semibold text-ink-soft underline decoration-ink-muted/50 underline-offset-4 transition-colors hover:text-flame focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame"
         >
           About Me
-        </span>
+        </a>
       </div>
     </div>
   );

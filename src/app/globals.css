@@ -542,3 +542,67 @@
     color: var(--text-secondary);
   }
 }
+
+/* Recruiter résumé: keep the screen view thematic and print a clean document. */
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #171717 !important;
+    print-color-adjust: economy;
+  }
+
+  body > * {
+    visibility: hidden;
+  }
+
+  body main.resume-page,
+  body main.resume-page * {
+    visibility: visible;
+  }
+
+  body main.resume-page {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    color: #171717;
+    background: #fff;
+  }
+
+  body main.resume-page h1,
+  body main.resume-page h2,
+  body main.resume-page h3,
+  body main.resume-page p,
+  body main.resume-page li,
+  body main.resume-page dt,
+  body main.resume-page dd,
+  body main.resume-page a {
+    color: #171717 !important;
+  }
+
+  body main.resume-page .resume-actions,
+  body header,
+  body footer,
+  body .skip-link {
+    display: none !important;
+  }
+
+  body main.resume-page .resume-section {
+    break-inside: auto;
+    padding-block: 1rem;
+  }
+
+  body main.resume-page article.break-inside-avoid {
+    break-inside: avoid;
+  }
+
+  body main.resume-page a {
+    text-decoration: none;
+  }
+}

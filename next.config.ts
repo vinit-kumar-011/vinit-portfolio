@@ -72,6 +72,15 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Keep a replaceable résumé filename fresh and out of search results;
+        // the semantic HTML page is the canonical recruiter destination.
+        source: "/Vinit_Kumar_Resume.pdf",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+        ],
+      },
+      {
         // Hero artwork is content-stable; long-cache it so repeat visits and
         // deep links do not re-download the LCP region.
         source: "/assets/hero/:path*",

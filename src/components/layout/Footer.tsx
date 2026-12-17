@@ -104,23 +104,9 @@ export function Footer() {
                     </Link>
                   </li>
                 ))}
-              {navLinks.filter((link) => !link.enabled).map((link) => (
-                <li key={link.label}>
-                  <span className="text-[0.875rem] text-ink-muted" aria-disabled="true">
-                    {link.label} <span className="text-[0.6875rem] uppercase tracking-[0.12em]">(soon)</span>
-                  </span>
-                </li>
-              ))}
               <li>
-                <Link
-                  href={personal.resumeUrl}
-                  className="text-[0.875rem] text-ink-soft transition-colors hover:text-flame"
-                  title="Placeholder résumé page — the document itself is not available yet"
-                >
-                  Résumé{" "}
-                  <span className="text-[0.6875rem] uppercase tracking-[0.12em] text-ink-muted">
-                    (coming soon)
-                  </span>
+                <Link href={personal.resumeUrl} className="text-[0.875rem] text-ink-soft transition-colors hover:text-flame">
+                  Résumé
                 </Link>
               </li>
             </ul>

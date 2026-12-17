@@ -3,6 +3,13 @@
  * documentation reviewed on 2026-12-16. Repo-listed URLs are qualified where
  * they were not independently rechecked; project maturity is kept explicit.
  */
+import { resumeProfile } from "@/data/resume";
+
+function resumeProject(id: (typeof resumeProfile.projects)[number]["id"]) {
+  const entry = resumeProfile.projects.find((project) => project.id === id);
+  if (!entry) throw new Error(`Missing résumé project: ${id}`);
+  return entry;
+}
 
 export type ProjectId = "shramik" | "briefready" | "polarlog";
 export type ProjectAccent = "emerald" | "lavender" | "ice";
@@ -37,13 +44,11 @@ export const projectsById: Record<ProjectId, Project> = {
     shortName: "Sh.",
     tagline: "Workforce intelligence, grounded in evidence",
     category: "AI / DATA",
-    period: "2026",
+    period: resumeProject("shramik").date,
     context: "Unified workspace on a public feature branch",
-    summary:
-      "A workforce-intelligence workspace exploring labour-market evidence, skill demand and supply, and early-warning workflows. The project distinguishes source-backed information from illustrative data and marks analytics unavailable where validated data or service contracts are absent.",
-    contribution:
-      "Repository owner; specific responsibilities on the public feature-branch workspace are not independently confirmed.",
-    stack: ["React", "TypeScript", "Vite", "Python", "FastAPI", "Supabase"],
+    summary: resumeProject("shramik").contributions[0],
+    contribution: `${resumeProject("shramik").role}: ${resumeProject("shramik").contributions[1]}`,
+    stack: [...resumeProject("shramik").stack],
     status: "Work in progress",
     maturity:
       "Work in progress — unified React / TypeScript / Vite workspace is on a public feature branch; validated analytics and the complete dashboard API remain incomplete",
@@ -59,13 +64,11 @@ export const projectsById: Record<ProjectId, Project> = {
     shortName: "Br.",
     tagline: "An evidence-backed scope compiler",
     category: "AI · PRODUCT ENGINEERING",
-    period: "2026",
-    context: "CodeEncoders 2026 · Team Byte Benders · ITER, Bhubaneswar",
-    summary:
-      "A scope-management tool that turns ambiguous client requests into evidence-backed project briefs, questions and reviewable decisions, while keeping AI-proposed requirements separate from human-confirmed commitments.",
-    contribution:
-      "Per the project README’s team table: Team Lead & Product Architect — frontend direction and development, architecture, Gemini integration, backend assistance, integration and QA (repository attribution; not independently confirmed).",
-    stack: ["Next.js", "TypeScript", "Supabase", "Gemini Flash", "Zod", "Vitest"],
+    period: resumeProject("briefready").date,
+    context: "CodeEncoders · team project",
+    summary: resumeProject("briefready").contributions[0],
+    contribution: `${resumeProject("briefready").role}: ${resumeProject("briefready").contributions.slice(1).join(" ")}`,
+    stack: [...resumeProject("briefready").stack],
     status: "Release candidate",
     maturity:
       "Release candidate — contract v4.1.2; the repository records 40 PASS / 0 FAIL / 0 SKIP backend gates, while integrated browser and full production acceptance remain unverified",
@@ -84,12 +87,11 @@ export const projectsById: Record<ProjectId, Project> = {
     shortName: "Po.",
     tagline: "Logistics for remote polar operations",
     category: "FULL-STACK DEVELOPMENT",
-    period: "2026",
-    context: "Smart India Hackathon 2026 · SIH26062 · Team ByteBenders",
-    summary:
-      "An in-development logistics and asset-management prototype for Indian polar expeditions, with repository modules for cargo, shipments, station inventory, personnel and operational alerts. The source includes local caching and queued-sync code; production operation is not claimed.",
-    contribution: "Team project — individual contribution pending confirmation",
-    stack: ["HTML", "CSS", "JavaScript", "Bootstrap 5", "Chart.js", "Python", "Flask", "MySQL"],
+    period: resumeProject("polarlog").date,
+    context: "Smart India Hackathon · team project",
+    summary: resumeProject("polarlog").contributions[0],
+    contribution: resumeProject("polarlog").role,
+    stack: [...resumeProject("polarlog").stack],
     status: "Active prototype",
     maturity:
       "Active prototype — Smart India Hackathon 2026 project; source inspected, not runtime- or deployment-verified",

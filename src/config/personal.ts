@@ -5,6 +5,7 @@
  * inside components. Add or edit values as details are supplied; UI surfaces
  * (social links, résumé button, availability badge, metrics) read from this file.
  */
+import { resumeProfile } from "@/data/resume";
 
 export type SocialLink = {
   id: string;
@@ -24,10 +25,10 @@ export type MetricItem = {
 export const personal = {
   name: "Vinit Kumar",
   wordmark: "VINIT.",
-  /** Displayed in the global footer — verified location, nothing finer. */
-  location: "Bhubaneswar, Odisha, India",
-  role: "Full-Stack Developer & AI/ML Enthusiast",
-  education: "B.Tech Computer Science and Engineering undergraduate",
+  /** Sourced from the attached résumé and shared profile data. */
+  location: resumeProfile.location,
+  role: resumeProfile.role,
+  education: resumeProfile.education.degree,
 
   headline: {
     intro: "Hi, I’m Vinit Kumar —",
@@ -37,45 +38,43 @@ export const personal = {
     emphasisBItalic: "AI/ML Enthusiast.",
   },
 
-  description:
-    "I design and build digital products at the intersection of software engineering, artificial intelligence and real-world problems — creating practical solutions with purpose.",
+  description: resumeProfile.summary,
 
   /** Shown only while enabled. */
   availability: {
     enabled: true,
-    text: "Open to internships & collaborations",
+    text: "Open to software engineering and frontend internships",
   },
 
-  github: "https://github.com/vinit-kumar-011",
-  email: "vk1991498@gmail.com",
-  linkedin: "https://www.linkedin.com/in/vinit-kumar-smd011/",
+  github: resumeProfile.github,
+  email: resumeProfile.email,
+  linkedin: resumeProfile.linkedin,
 
   /** Confirmed professional channels; UI surfaces derive from this list. */
   socials: [
     {
       id: "github",
       label: "GitHub",
-      url: "https://github.com/vinit-kumar-011",
+      url: resumeProfile.github,
       icon: "github",
     },
     {
       id: "linkedin",
       label: "LinkedIn",
-      url: "https://www.linkedin.com/in/vinit-kumar-smd011/",
+      url: resumeProfile.linkedin,
       icon: "linkedin",
     },
     {
       id: "email",
       label: "Email",
-      url: "mailto:vk1991498@gmail.com",
+      url: `mailto:${resumeProfile.email}`,
       icon: "mail",
     },
   ] as SocialLink[],
 
-  /** Point this at the real résumé (e.g. "/resume.pdf") once available. */
+  /** Recruiter-friendly HTML résumé and original, unchanged PDF file. */
   resumeUrl: "/resume",
-  /** True until a real résumé document is supplied — surfaces honest labels. */
-  resumeIsPlaceholder: true,
+  resumePdfUrl: "/Vinit_Kumar_Resume.pdf",
 
   /**
    * About copy shared by the homepage and /about. No university name,
@@ -84,8 +83,7 @@ export const personal = {
   about: {
     headingLineA: "Curious by nature.",
     headingLineB: "Technical by choice.",
-    intro:
-      "I’m a B.Tech Computer Science and Engineering undergraduate exploring software engineering, AI/ML and practical product development.",
+    intro: resumeProfile.summary,
     body:
       "I enjoy breaking down complex problems, understanding the systems behind them, and building software that makes those problems easier to solve. My interests span full-stack development, artificial intelligence and the design of meaningful digital products.",
     focus: [
