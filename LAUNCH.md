@@ -18,6 +18,7 @@ DNS changes and the production deployment require explicit owner approval
 | DNS host | Ola.cv nameservers (`ns1.hola.cv` / `ns2.hola.cv`) — records edited in the Ola.cv dashboard. Cloudflare appears only as the back-end infrastructure; there is no Cloudflare dashboard for this domain. |
 | Rendering | ISR/SSR — **no static export** |
 | Runtime env vars | `NEXT_PUBLIC_SITE_URL` (optional override), `VERCEL_ENV` (set by Vercel) |
+| Production deployment | **Live since 2026-12-17** — Vercel project `vinit-portfolio` (`prj_4w8yQJaSjUhG9NWLTyxkMuzd8qZc`), deployment `dpl_xSfjFn5askaR7itsJhpcH46X1aqY` (built from `main` @ `c9891fe`), READY/PROMOTED. Alias `https://vinit-portfolio-ruby.vercel.app` also serves the same build. |
 
 The canonical origin is compiled into the site as the default in
 `src/config/site.ts`. It is what `metadataBase`, canonical links, the sitemap,
@@ -37,36 +38,40 @@ refresh, the edge-rendered images and the preview noindex guard.
 
 ---
 
-## 2. DNS: current observed state (2026-12-17, from the build sandbox)
+## 2. DNS: live state (verified 2026-12-17)
 
-Recorded with DNS resolution in the sandbox; treat as a snapshot, not a live
-monitoring result.
+The records below are **live**. Confirmed with DNS resolution from the build
+sandbox and independently by Vercel, which now reports both domains as
+configured (`misconfigured: false`, apex `configured_by: A`, `www`
+`configured_by: CNAME`, certificate challenge `http-01` accepted).
 
-| Record | Observed value |
+| Record | Live value |
 | --- | --- |
-| NS | `ns1.hola.cv`, `ns2.hola.cv` |
-| SOA | `ns1.hola.cv`, hostmaster `dns.cloudflare.com` |
-| `vinitdev.cv` A | **none** |
-| `vinitdev.cv` AAAA | none |
-| `vinitdev.cv` CNAME | none |
-| `vinitdev.cv` TXT / MX | none |
-| `www.vinitdev.cv` A | `104.21.39.151`, `172.67.146.107` (Cloudflare anycast) |
-| `www.vinitdev.cv` AAAA | `2606:4700:3033::6815:2797`, `2606:4700:3035::ac43:926b` |
-| `www.vinitdev.cv` CNAME | none (it is an A/AAAA record, not a CNAME) |
+| NS | `ns1.hola.cv`, `ns2.hola.cv` (unchanged) |
+| `vinitdev.cv` A | `216.198.79.1`, `64.29.17.1` |
+| `vinitdev.cv` AAAA | none — not required |
+| `www.vinitdev.cv` CNAME | `bd88e62bd21180ab.vercel-dns-017.com` |
+| `www.vinitdev.cv` A / AAAA | none — the old Cloudflare anycast records were removed |
 
-Two consequences:
+Verified behaviour on the live host:
 
-1. **The apex has no address record at all**, so `https://vinitdev.cv` cannot
-   currently resolve to anything. The canonical URL will not work until the
-   apex record below exists.
-2. **`www` points at Cloudflare anycast addresses, not at Vercel.** Vercel
-   reports `misconfigured: true` for it, so it will keep serving whatever those
-   addresses serve and will not reach Vercel until the record is changed.
+- `https://vinitdev.cv/` → `200` over TLS with a valid certificate.
+- `http://vinitdev.cv/` → redirects to `https://vinitdev.cv/`.
+- `https://www.vinitdev.cv/` → `308` to `https://vinitdev.cv/`.
+- `robots.txt` allows crawling and names `https://vinitdev.cv/sitemap.xml`.
 
-> The sandbox could not complete a TLS handshake to `www.vinitdev.cv`
-> (`SSL_ERROR_SYSCALL`). That is consistent with the sandbox's restricted
-> network path and is **not** evidence that the domain or its TLS certificate is
-> broken. Confirm from a normal network before acting on it.
+> Right after a DNS change, answers can look inconsistent for a few minutes —
+> resolvers cache negative answers, so an `ENODATA` does not immediately mean
+> the record is missing. Re-query before concluding anything.
+
+### Previous `www` values (needed only for a rollback)
+
+| Host | Type | Value |
+| --- | --- | --- |
+| `www.vinitdev.cv` | A | `104.21.39.151`, `172.67.146.107` |
+| `www.vinitdev.cv` | AAAA | `2606:4700:3033::6815:2797`, `2606:4700:3035::ac43:926b` |
+
+The apex previously had no address record at all.
 
 ---
 
@@ -82,7 +87,7 @@ differs from the generic `cname.vercel-dns.com`.
 | Vercel project | `vinit-portfolio` (`prj_4w8yQJaSjUhG9NWLTyxkMuzd8qZc`) |
 | Domain status | `vinitdev.cv` added, **verified**, set as apex; `www.vinitdev.cv` added with a **308 redirect** to `vinitdev.cv` |
 | DNS service | `external`, nameservers `ns1.hola.cv` / `ns2.hola.cv` |
-| Current state | **misconfigured** — nothing points at Vercel yet |
+| Current state | **configured** — both domains verified and serving (see §2) |
 
 ### Where to edit
 
@@ -270,13 +275,14 @@ gh run watch $(gh run list --workflow=live-smoke.yml --limit 1 --json databaseId
 
 ## 9. Launch checklist
 
-- [ ] Owner approval for the production deployment and DNS change (H.11 gate).
-- [ ] DNS records added in the **Ola.cv** dashboard, `www` A/AAAA removed.
-- [ ] Domain added in Vercel; certificate shows **Valid**.
-- [ ] `https://vinitdev.cv/` returns 200 with the security headers in §5.
-- [ ] `https://vinitdev.cv/robots.txt` allows `/` and lists the sitemap.
-- [ ] `https://vinitdev.cv/sitemap.xml` lists the seven indexable routes.
-- [ ] `www` redirects to the apex.
+- [x] Owner approval for the production deployment and DNS change (H.11 gate).
+- [x] DNS records added in the **Ola.cv** dashboard, `www` A/AAAA removed.
+- [x] Domain added in Vercel; certificate shows **Valid**.
+- [x] `https://vinitdev.cv/` returns 200 with the security headers in §5.
+- [x] `https://vinitdev.cv/robots.txt` allows `/` and lists the sitemap.
+- [x] `https://vinitdev.cv/sitemap.xml` lists all eight indexable routes (home,
+      projects, three case studies, lab, about, contact).
+- [x] `www` redirects to the apex.
 - [ ] Search Console verified and the sitemap submitted.
 - [ ] Social cards render (open `https://vinitdev.cv/opengraph-image` and a
       case-study card) and look right in a link preview.
