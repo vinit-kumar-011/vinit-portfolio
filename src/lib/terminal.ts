@@ -37,6 +37,7 @@ export function runTerminalCommand(rawInput: string, ctx: TerminalContext): Term
         lines: [
           "Available commands:",
           "  about          Who this portfolio belongs to",
+          "  whoami         Who is answering this terminal",
           "  skills         Confirmed technology list",
           "  projects       Selected projects and their real maturity",
           "  socials        Verified public profiles",

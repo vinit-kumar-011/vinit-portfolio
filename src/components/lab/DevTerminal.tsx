@@ -13,6 +13,9 @@ type Line = {
   kind: LineKind;
 };
 
+/** Clickable starting points — the same commands the input accepts. */
+const SUGGESTIONS = ["help", "whoami", "projects", "skills"] as const;
+
 export function DevTerminal() {
   const { theme, setTheme } = useTheme();
   const idRef = useRef(TERMINAL_BANNER.length);
@@ -34,9 +37,9 @@ export function DevTerminal() {
     if (node) node.scrollTo({ top: node.scrollHeight });
   }, [lines]);
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const input = value.trim();
+  /** Run one command: shared by the input form and the suggestion buttons. */
+  const runCommand = (raw: string) => {
+    const input = raw.trim();
     if (!input) return;
 
     const result =
@@ -61,6 +64,11 @@ export function DevTerminal() {
     setHistory((previous) => [...previous, input]);
     setHistoryIndex(null);
     setValue("");
+  };
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    runCommand(value);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -115,7 +123,7 @@ export function DevTerminal() {
           <div
             ref={scrollRef}
             onClick={() => inputRef.current?.focus()}
-            className="lab-terminal h-[320px] cursor-text overflow-y-auto p-4 font-mono text-[0.8125rem] leading-relaxed"
+            className="lab-terminal h-[320px] cursor-text overflow-y-auto p-4 font-mono text-[0.8125rem] leading-relaxed sm:h-[360px]"
           >
             <div role="log" aria-label="Terminal output" aria-live="polite">
               {lines.map((line) => (
@@ -130,7 +138,20 @@ export function DevTerminal() {
               ))}
             </div>
 
-            <form onSubmit={submit} className="mt-2 flex items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Suggested commands">
+              {SUGGESTIONS.map((command) => (
+                <button
+                  key={command}
+                  type="button"
+                  onClick={() => runCommand(command)}
+                  className="lab-button px-2.5 py-1 font-mono text-[0.6875rem]"
+                >
+                  {command}
+                </button>
+              ))}
+            </div>
+
+            <form onSubmit={onSubmit} className="mt-2 flex items-center gap-2">
               <span className="text-flame" aria-hidden="true">$</span>
               <input
                 ref={inputRef}

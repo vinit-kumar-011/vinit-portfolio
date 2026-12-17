@@ -81,19 +81,19 @@ Quality gates: `npm run lint`, `npx tsc --noEmit`, `npm run test:logic`, and `np
 
 Accessibility: an axe-core sweep (WCAG 2.0/2.1/2.2 A/AA plus best-practice tags) ran across **all nine public routes × dark/light × desktop/mobile = 36 scans** with **0 violation nodes**.
 
-Performance (Lighthouse, mobile emulation, production build):
+Performance (Lighthouse, mobile emulation, production build). Homepage scores varied 88–94 across runs because the throttled run is sensitive to machine load; LCP was stable at **1.37–1.4 s**.
 
 | Route | Performance | LCP | CLS | TBT |
 | --- | --- | --- | --- | --- |
-| `/` | 94 | 1.37 s | 0 | 300 ms |
-| `/lab` | 100 | 0.8 s | 0 | 40 ms |
+| `/` | 88–94 | 1.37–1.4 s | 0 | 276–460 ms |
+| `/lab` | 100 | 0.76 s | 0 | 55 ms |
 | `/projects` | 100 | 0.77 s | 0 | 85 ms |
 | `/about` | 100 | 0.77 s | 0 | 48 ms |
 | `/contact` | 100 | 0.76 s | 0 | 66 ms |
 | `/resume` | 100 | 0.77 s | 0 | 36 ms |
 | `/projects/shramik` | 100 | 0.91 s | 0 | 76 ms |
 
-Homepage accessibility, best-practices and SEO each score **100**; the homepage LCP is **1.37 s**, down from the **4.586 s** G-A baseline. The three hero images together transfer roughly **76 KB** instead of ~590 KB because the alpha assets are served as responsive AVIF/WebP (see asset provenance).
+Homepage accessibility, best-practices and SEO each score **100**; the homepage LCP is **~1.4 s**, down from the **4.586 s** G-A baseline. The three hero images together transfer roughly **76 KB** instead of ~590 KB because the alpha assets are served as responsive AVIF/WebP (see asset provenance). Run Lighthouse with nothing else competing for the CPU — a concurrent browser sweep skews the score by 15+ points.
 
 Run the LCP check locally after a production build:
 
@@ -112,7 +112,11 @@ The GitHub section renders live public repository data from the unauthenticated 
 | `200` with an unexpected payload | labelled verified snapshot, no error |
 | API outage after a warm cache | page still served (`x-nextjs-cache: HIT`) from ISR |
 
-The snapshot is always labelled "not live" and the decorative panel is never presented as statistics.
+The snapshot is always labelled "not live". The section renders only real public facts — repository names, descriptions, languages, star/fork counts, push dates and the public events feed — so there is no decorative heatmap and no fabricated activity metric.
+
+#### Reveal robustness
+
+`SectionReveal` and `MaskLine` hide below-the-fold content until it scrolls into view, but content can never stay invisible: the server and first client paint render at rest (no hidden inline styles), an `IntersectionObserver` drives the reveal, and if that observer never reports a geometric fallback arms shortly after mount and re-checks on scroll and resize. Reduced-motion users get the same content with no animation. Full-page screenshots must scroll through the document first — a naive `fullPage` capture shows the page before the reveals fire.
 
 ### Continuous integration
 
@@ -185,8 +189,8 @@ The landscape, portal ring and seated silhouette are original generated imagery 
 
 ## Known limitations
 
-- **GitHub data is public and rate-limited.** The unauthenticated REST API allows 60 requests per hour per IP, so the section is ISR-cached for one hour. Forks and the profile-config repository are deliberately excluded; the six remaining public repositories are shown. There is no contribution heatmap and no follower/commit counters.
-- **The decorative activity panel is not data.** It is labelled as decorative and states that nothing shown represents real contribution statistics.
+- **GitHub data is public and rate-limited.** The unauthenticated REST API allows 60 requests per hour per IP, so the section is ISR-cached for one hour and makes three read-only calls per revalidation (profile, repositories, public events). Forks and the profile-config repository are deliberately excluded. SHRAMIK, BriefReady, PolarLog and vinit-portfolio lead the showcase; the remaining public repositories sit in a secondary "Also public" list and the full profile stays one link away. There is no contribution heatmap and no follower/commit counters.
+- **The activity feed is only as fresh as the public events API.** Events are cached for the same hour as everything else; if the endpoint fails while profile and repository data succeed, the timeline is simply omitted rather than replaced with an estimate.
 - **Live GitHub data needs network access at build/revalidate time.** If the API is unreachable the page renders the verified snapshot, which is visibly labelled as not live. In this sandbox Node's TLS chain cannot verify `api.github.com`, so a plain local build renders the snapshot; the live path was verified with TLS verification relaxed.
 - **The résumé route is a noindex placeholder.** No résumé file is claimed until one is supplied.
 - **The Lab experiments are teaching tools, not benchmarks.** The k-NN playground uses seeded synthetic clusters, and the algorithm visualizer's counters measure its own step model rather than a real runtime profile.

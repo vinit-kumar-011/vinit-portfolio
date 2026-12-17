@@ -1,5 +1,5 @@
 import { GitFork, Star } from "lucide-react";
-import type { GitHubActivity } from "@/lib/github";
+import { FLAGSHIP_REPOS, type GitHubActivity, type GitHubRepo } from "@/lib/github";
 import { SectionHeading } from "@/components/layout/SectionHeading";
 import { SectionReveal } from "@/components/motion/SectionReveal";
 
@@ -22,20 +22,86 @@ function formatDate(iso: string): string {
   }).format(new Date(iso));
 }
 
+function languageColor(language: string | null): string {
+  if (!language) return "var(--text-secondary)";
+  return LANGUAGE_COLORS[language] ?? "var(--flame)";
+}
+
+function RepoCard({ repo }: { repo: GitHubRepo }) {
+  return (
+    <li>
+      <a
+        href={repo.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="editorial-card group flex flex-col gap-1.5 px-5 py-4 transition-colors hover:border-flame"
+      >
+        <span className="flex items-center justify-between gap-3">
+          <span className="font-mono text-[0.875rem] font-semibold text-ink transition-colors group-hover:text-flame">
+            {repo.name}
+          </span>
+          <span className="flex items-center gap-3 font-mono text-[0.6875rem] text-ink-muted">
+            {repo.language && (
+              <span className="flex items-center gap-1.5">
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ background: languageColor(repo.language) }}
+                  aria-hidden="true"
+                />
+                {repo.language}
+              </span>
+            )}
+            <span className="flex items-center gap-1" aria-label={`${repo.stars} stars`}>
+              <Star className="h-3 w-3" aria-hidden="true" />
+              {repo.stars}
+            </span>
+            <span className="flex items-center gap-1" aria-label={`${repo.forks} forks`}>
+              <GitFork className="h-3 w-3" aria-hidden="true" />
+              {repo.forks}
+            </span>
+          </span>
+        </span>
+        <span className="line-clamp-2 text-[0.8125rem] leading-relaxed text-ink-soft">
+          {repo.description}
+        </span>
+        <span className="text-[0.6875rem] text-ink-muted">
+          Updated <time dateTime={repo.pushedAt}>{formatDate(repo.pushedAt)}</time>
+        </span>
+      </a>
+    </li>
+  );
+}
+
 /**
- * Section 06 — Engineering Activity. Live public GitHub data (repository
- * names, descriptions, languages and real repository counts) fetched from the
- * unauthenticated REST API and cached with ISR. If the API is unreachable the
- * section honestly falls back to a labelled verified snapshot.
+ * Section 06 — Engineering Activity. Live public GitHub data (repositories,
+ * languages, push/pull-request events) fetched from the unauthenticated REST
+ * API and cached with ISR. If the API is unreachable the section honestly
+ * falls back to a labelled verified snapshot.
  *
- * No contribution heatmap, commit totals or fabricated activity metrics are
- * rendered. The right-hand panel stays decorative and is labelled as such.
+ * Every figure is a real public fact. There is no contribution heatmap, no
+ * commit total and no fabricated activity metric.
  */
 export function GitHubActivity({ activity }: { activity: GitHubActivity }) {
-  const { repos, profile, totalPublicRepos, source, syncedAt } = activity;
+  const { repos, profile, totalPublicRepos, events, source, syncedAt } = activity;
+
+  const flagship = repos.filter((repo) =>
+    FLAGSHIP_REPOS.includes(repo.name as (typeof FLAGSHIP_REPOS)[number]),
+  );
+  const secondary = repos.filter(
+    (repo) => !FLAGSHIP_REPOS.includes(repo.name as (typeof FLAGSHIP_REPOS)[number]),
+  );
+
+  // Language mix is derived only from the repositories actually displayed.
+  const languageCounts = repos.reduce<Record<string, number>>((counts, repo) => {
+    const key = repo.language ?? "Not reported";
+    counts[key] = (counts[key] ?? 0) + 1;
+    return counts;
+  }, {});
+  const languageEntries = Object.entries(languageCounts).sort((a, b) => b[1] - a[1]);
+  const languageTotal = repos.length;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)] lg:gap-14">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,54fr)_minmax(0,46fr)] lg:gap-14">
       <div>
         <SectionHeading
           eyebrow="06 / ENGINEERING ACTIVITY"
@@ -65,50 +131,53 @@ export function GitHubActivity({ activity }: { activity: GitHubActivity }) {
             </span>
           </div>
 
-          <ul className="mt-7 space-y-3">
-            {repos.map((repo) => (
-              <li key={repo.id}>
-                <a
-                  href={repo.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="editorial-card group flex flex-col gap-1.5 px-5 py-4 transition-colors hover:border-flame"
-                >
-                  <span className="flex items-center justify-between gap-3">
-                    <span className="font-mono text-[0.875rem] font-semibold text-ink transition-colors group-hover:text-flame">
-                      {repo.name}
-                    </span>
-                    <span className="flex items-center gap-3 font-mono text-[0.6875rem] text-ink-muted">
-                      {repo.language && (
-                        <span className="flex items-center gap-1.5">
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ background: LANGUAGE_COLORS[repo.language] ?? "var(--flame)" }}
-                            aria-hidden="true"
-                          />
-                          {repo.language}
-                        </span>
-                      )}
-                      <span className="flex items-center gap-1" aria-label={`${repo.stars} stars`}>
-                        <Star className="h-3 w-3" aria-hidden="true" />
-                        {repo.stars}
-                      </span>
-                      <span className="flex items-center gap-1" aria-label={`${repo.forks} forks`}>
-                        <GitFork className="h-3 w-3" aria-hidden="true" />
-                        {repo.forks}
-                      </span>
-                    </span>
-                  </span>
-                  <span className="line-clamp-2 text-[0.8125rem] leading-relaxed text-ink-soft">
-                    {repo.description}
-                  </span>
-                  <span className="text-[0.6875rem] text-ink-muted">
-                    Updated <time dateTime={repo.pushedAt}>{formatDate(repo.pushedAt)}</time>
-                  </span>
-                </a>
-              </li>
+          <p className="mt-7 text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-ink-muted">
+            Flagship projects
+          </p>
+          <ul className="mt-3 space-y-3">
+            {flagship.map((repo) => (
+              <RepoCard key={repo.id} repo={repo} />
             ))}
           </ul>
+
+          {secondary.length > 0 && (
+            <>
+              <p className="mt-6 text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-ink-muted">
+                Also public
+              </p>
+              <ul className="mt-2 divide-y" style={{ borderColor: "var(--editorial-border)" }}>
+                {secondary.map((repo) => (
+                  <li key={repo.id}>
+                    <a
+                      href={repo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center justify-between gap-3 py-2.5 text-[0.8125rem]"
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span className="font-mono font-semibold text-ink transition-colors group-hover:text-flame">
+                          {repo.name}
+                        </span>
+                        {repo.language && (
+                          <span className="flex items-center gap-1.5 font-mono text-[0.6875rem] text-ink-muted">
+                            <span
+                              className="h-1.5 w-1.5 rounded-full"
+                              style={{ background: languageColor(repo.language) }}
+                              aria-hidden="true"
+                            />
+                            {repo.language}
+                          </span>
+                        )}
+                      </span>
+                      <span className="shrink-0 font-mono text-[0.6875rem] text-ink-muted">
+                        <time dateTime={repo.pushedAt}>{formatDate(repo.pushedAt)}</time>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
           <p className="mt-5 text-[0.75rem] leading-relaxed text-ink-muted">
             {source === "live" ? (
@@ -134,51 +203,81 @@ export function GitHubActivity({ activity }: { activity: GitHubActivity }) {
         </SectionReveal>
       </div>
 
-      {/* Decorative activity graphic — clearly labelled decorative */}
-      <SectionReveal delay={0.18}>
-        <div className="editorial-card relative overflow-hidden p-7">
-          <p className="text-[0.625rem] font-semibold uppercase tracking-[0.22em] text-ink-muted">
-            Decorative graphic — not live statistics
-          </p>
-          <div className="mt-5 grid grid-cols-[repeat(26,minmax(0,1fr))] gap-[3px]" aria-hidden="true">
-            {Array.from({ length: 26 * 7 }).map((_, i) => {
-              const seed = (i * 2654435761) % 97;
-              const intensity = seed < 52 ? 0 : Math.min(3, Math.floor(seed / 26));
-              return (
+      <div className="space-y-6 lg:pt-1">
+        <SectionReveal delay={0.16}>
+          <div className="editorial-card p-6">
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-ink-muted">
+              Recent public activity
+            </p>
+            {events.length > 0 ? (
+              <ol className="mt-4 space-y-3.5">
+                {events.map((event) => (
+                  <li key={event.id} className="flex gap-3">
+                    <span
+                      className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-flame"
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-[0.8125rem] leading-relaxed text-ink-soft">
+                        {event.summary}
+                      </span>
+                      <span className="mt-0.5 block font-mono text-[0.6875rem] text-ink-muted">
+                        <time dateTime={event.createdAt}>{formatDate(event.createdAt)}</time>
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-4 text-[0.8125rem] leading-relaxed text-ink-soft">
+                No recent public events are available right now — the profile is the source of truth.
+              </p>
+            )}
+          </div>
+        </SectionReveal>
+
+        <SectionReveal delay={0.22}>
+          <div className="editorial-card p-6">
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-ink-muted">
+              Languages across the {languageTotal} repositories shown
+            </p>
+            <div
+              className="mt-4 flex h-2 overflow-hidden rounded-full"
+              role="img"
+              aria-label={languageEntries
+                .map(([language, count]) => `${language} ${count} of ${languageTotal}`)
+                .join(", ")}
+            >
+              {languageEntries.map(([language, count]) => (
                 <span
-                  key={i}
-                  className="aspect-square rounded-[2px]"
+                  key={language}
                   style={{
-                    background:
-                      intensity === 0
-                        ? "var(--editorial-fill)"
-                        : `color-mix(in srgb, var(--accent-emerald) ${18 + intensity * 22}%, transparent)`,
+                    width: `${(count / languageTotal) * 100}%`,
+                    background: languageColor(language === "Not reported" ? null : language),
                   }}
                 />
-              );
-            })}
-          </div>
-          <div className="mt-6 space-y-2.5">
-            {[78, 62, 88, 47].map((w, i) => (
-              <div key={i} className="flex items-center gap-3">
-                <span className="h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: "var(--editorial-fill)" }}>
+              ))}
+            </div>
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+              {languageEntries.map(([language, count]) => (
+                <li key={language} className="flex items-center gap-1.5 text-[0.75rem] text-ink-soft">
                   <span
-                    className="block h-full rounded-full"
-                    style={{ width: `${w}%`, background: ["var(--flame)", "var(--lavender)", "var(--accent-emerald)", "var(--accent-ice)"][i] }}
+                    className="h-2 w-2 rounded-full"
+                    style={{ background: languageColor(language === "Not reported" ? null : language) }}
+                    aria-hidden="true"
                   />
-                </span>
-                <span className="w-14 text-right font-mono text-[0.5625rem] uppercase tracking-[0.14em] text-ink-muted">
-                  Decorative
-                </span>
-              </div>
-            ))}
+                  {language}
+                  <span className="font-mono text-[0.6875rem] text-ink-muted">{count}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-[0.75rem] leading-relaxed text-ink-muted">
+              Repository languages are reported by GitHub; “Not reported” means the repository has no
+              dominant language detected.
+            </p>
           </div>
-          <p className="mt-6 text-[0.75rem] leading-relaxed text-ink-muted">
-            Live contribution activity will appear here in a future release. Nothing shown above
-            represents real contribution statistics.
-          </p>
-        </div>
-      </SectionReveal>
+        </SectionReveal>
+      </div>
     </div>
   );
 }
