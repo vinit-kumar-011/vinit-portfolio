@@ -66,18 +66,53 @@ node tests/stage-g-tests.mjs
 
 The screenshot/recording helpers write under `tests/shots/` and `tests/recordings/`; both paths are ignored and are not part of source commits. The final review screenshots are local QA artifacts, not website assets.
 
+Local-only QA helpers (also gitignored, run them from the repository root with a server on port 3000):
+
+```bash
+node tests/shots/axe-all.mjs        # axe sweep: 9 routes × 2 themes × 2 viewports
+node tests/shots/stage-g-shots.mjs  # desktop/mobile, dark/light screenshots
+node tests/shots/stage-g-review.mjs # geometry + asset-loading sanity report
+node tests/perf-check.mjs           # mobile LCP budget gate
+```
+
 ### Stage G verification (2026-12-17)
 
-- `npm run lint`, `npx tsc --noEmit`, `npm run test:logic`, and `npm run build` passed.
-- The interaction, motion, Stage E, Stage F and Stage G suites passed against the production build. Stage F remains **175/175**; Stage G adds **69** checks covering the Lab route, the visualizer, the k-NN playground, the terminal, palette search and the Easter eggs.
-- Mobile homepage LCP (390×844, DPR 3, Slow 4G, 4× CPU throttle): **≈1.36–1.46 s**, down from the 4.586 s baseline. The three hero images together transfer roughly **76 KB** instead of ~590 KB because the alpha assets are served as responsive AVIF/WebP (see asset provenance).
-- The GitHub section renders live public repository data from the unauthenticated REST API, cached for one hour with ISR, and falls back to a labelled verified snapshot if the API is unreachable.
+Quality gates: `npm run lint`, `npx tsc --noEmit`, `npm run test:logic`, and `npm run build` all pass. The interaction, motion, Stage E, Stage F and Stage G browser suites pass against the production build — Stage F remains **175/175**, Stage G adds **69** checks for the Lab route, the visualizer, the k-NN playground, the terminal, palette search and the Easter eggs.
+
+Accessibility: an axe-core sweep (WCAG 2.0/2.1/2.2 A/AA plus best-practice tags) ran across **all nine public routes × dark/light × desktop/mobile = 36 scans** with **0 violation nodes**.
+
+Performance (Lighthouse, mobile emulation, production build):
+
+| Route | Performance | LCP | CLS | TBT |
+| --- | --- | --- | --- | --- |
+| `/` | 94 | 1.37 s | 0 | 300 ms |
+| `/lab` | 100 | 0.8 s | 0 | 40 ms |
+| `/projects` | 100 | 0.77 s | 0 | 85 ms |
+| `/about` | 100 | 0.77 s | 0 | 48 ms |
+| `/contact` | 100 | 0.76 s | 0 | 66 ms |
+| `/resume` | 100 | 0.77 s | 0 | 36 ms |
+| `/projects/shramik` | 100 | 0.91 s | 0 | 76 ms |
+
+Homepage accessibility, best-practices and SEO each score **100**; the homepage LCP is **1.37 s**, down from the **4.586 s** G-A baseline. The three hero images together transfer roughly **76 KB** instead of ~590 KB because the alpha assets are served as responsive AVIF/WebP (see asset provenance).
 
 Run the LCP check locally after a production build:
 
 ```bash
 node tests/perf-check.mjs --max-ms 4000
 ```
+
+#### GitHub failure behaviour
+
+The GitHub section renders live public repository data from the unauthenticated REST API, cached for one hour with ISR. Three failure modes were exercised by stubbing `fetch` during a clean build:
+
+| Simulated condition | Result |
+| --- | --- |
+| `403` rate limit (`x-ratelimit-remaining: 0`) | labelled verified snapshot, no error |
+| Network timeout (8 s abort) | labelled verified snapshot, no error |
+| `200` with an unexpected payload | labelled verified snapshot, no error |
+| API outage after a warm cache | page still served (`x-nextjs-cache: HIT`) from ISR |
+
+The snapshot is always labelled "not live" and the decorative panel is never presented as statistics.
 
 ### Continuous integration
 
@@ -147,3 +182,15 @@ Confirmed public profile links and email live in `src/config/personal.ts`. The o
 ## Asset provenance
 
 The landscape, portal ring and seated silhouette are original generated imagery processed by the repository's `scripts/`; no design-reference screenshot is embedded. The transparent alpha assets (the ring and the subject cutout) are served through Next Image optimization as responsive AVIF/WebP: the current resize pipeline preserves the emitted-colour + intensity-matte alpha channel (checked against the source: alpha range intact, mean per-pixel difference below 1/255). `images.deviceSizes` is trimmed to the widths the layout actually uses, so a 250 px mobile slot never downloads a 1024 px master. Re-check the light theme if the assets are regenerated.
+
+## Known limitations
+
+- **GitHub data is public and rate-limited.** The unauthenticated REST API allows 60 requests per hour per IP, so the section is ISR-cached for one hour. Forks and the profile-config repository are deliberately excluded; the six remaining public repositories are shown. There is no contribution heatmap and no follower/commit counters.
+- **The decorative activity panel is not data.** It is labelled as decorative and states that nothing shown represents real contribution statistics.
+- **Live GitHub data needs network access at build/revalidate time.** If the API is unreachable the page renders the verified snapshot, which is visibly labelled as not live. In this sandbox Node's TLS chain cannot verify `api.github.com`, so a plain local build renders the snapshot; the live path was verified with TLS verification relaxed.
+- **The résumé route is a noindex placeholder.** No résumé file is claimed until one is supplied.
+- **The Lab experiments are teaching tools, not benchmarks.** The k-NN playground uses seeded synthetic clusters, and the algorithm visualizer's counters measure its own step model rather than a real runtime profile.
+- **The command palette and terminal are client-side conveniences.** The palette indexes the sections and pages known at build time; the terminal answers from local portfolio data and never evaluates input or reaches the network.
+- **Source PNG masters are retained.** `public/assets/hero/portal-ring.png` and `subject.png` are the uncompressed originals the WebP assets were derived from; nothing references them at runtime, so they could be moved to cold storage if repository size matters.
+- **Motion Engineering Studio is deferred** and not part of this stage.
+- **Local Lighthouse timings vary.** The figures above are from a throttled mobile run on this machine, not a production deployment.
