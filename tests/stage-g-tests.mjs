@@ -46,16 +46,47 @@ const goto = async (path) => {
   );
   check("lab: single H1", (await page.locator("main h1").count()) === 1);
 
-  for (const id of ["algorithm-visualizer", "knn-playground", "terminal"]) {
+  for (const id of ["motion-studio", "algorithm-visualizer", "knn-playground", "terminal"]) {
     check(`lab: #${id} section exists`, (await page.locator(`#${id}`).count()) === 1);
   }
 
   const experimentLinks = page.locator('main a[href^="/lab#"]');
-  check("lab: three experiment links", (await experimentLinks.count()) === 3, String(await experimentLinks.count()));
-  check(
-    "lab: honest status copy",
-    (await page.locator("main").textContent()).includes("More experiments are being prepared."),
-  );
+  check("lab: four working experiment links", (await experimentLinks.count()) === 4, String(await experimentLinks.count()));
+  check("lab: obsolete coming-soon panel removed", !(await page.locator("main").textContent()).includes("Experiments are being prepared."));
+  check("lab: experiment previews are present", (await page.locator("main a[href^='/lab#'] [aria-hidden='true']").count()) >= 4);
+}
+
+// ---------------------------------------------------- Motion Engineering Studio
+{
+  const studio = page.locator("#motion-studio");
+  await studio.scrollIntoViewIfNeeded();
+  await studio.getByRole("heading", { name: "Tune the motion. Inspect the code." }).waitFor({ state: "visible" });
+  const stiffness = studio.getByRole("slider", { name: "Stiffness" });
+  await stiffness.focus();
+  await page.keyboard.press("ArrowRight");
+  const adjustedStiffness = await stiffness.inputValue();
+  check("motion studio: slider is keyboard-adjustable", Number(adjustedStiffness) > 220, adjustedStiffness);
+  check("motion studio: spring snippet follows current control", (await studio.locator("pre code").textContent()).includes(`stiffness: ${adjustedStiffness}`));
+
+  await studio.getByRole("button", { name: "tween", exact: true }).click();
+  check("motion studio: mode switch enables tween controls", !(await studio.getByRole("slider", { name: "Duration" }).isDisabled()));
+  const easing = studio.getByLabel("Tween easing");
+  await easing.selectOption("easeOut");
+  check("motion studio: selected easing appears in snippet", (await studio.locator("pre code").textContent()).includes('ease: "easeOut"'));
+  await studio.getByRole("button", { name: "Reset settings" }).click();
+  check("motion studio: reset restores spring mode", await studio.getByRole("button", { name: "spring", exact: true }).getAttribute("aria-pressed") === "true");
+  check("motion studio: reset restores defaults", (await studio.getByRole("slider", { name: "Stiffness" }).inputValue()) === "220" && (await studio.locator("pre code").textContent()).includes("stiffness: 220"));
+  check("motion studio: reduced-motion preference keeps preview static", (await studio.textContent()).includes("Reduced motion preference is active; preview is static."));
+  check("motion studio: pause is disabled for reduced-motion users", await studio.getByRole("button", { name: "Pause" }).isDisabled());
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const pauseButton = studio.getByRole("button", { name: "Pause" });
+  await pauseButton.click();
+  check("motion studio: pause state is announced", await studio.getByRole("button", { name: "Resume" }).getAttribute("aria-pressed") === "true");
+  await studio.getByRole("button", { name: "Resume" }).click();
+  check("motion studio: animation resumes", await studio.getByRole("button", { name: "Pause" }).getAttribute("aria-pressed") === "false");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await studio.getByRole("button", { name: "Replay animation" }).click();
+  check("motion studio: replay control is available", await studio.getByRole("button", { name: "Replay animation" }).isEnabled());
 }
 
 // ------------------------------------------------------- Algorithm visualizer

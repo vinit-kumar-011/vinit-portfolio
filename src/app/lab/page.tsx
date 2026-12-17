@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { experiments, labCategories } from "@/data/experiments";
+import { experiments } from "@/data/experiments";
+import { LabMotionStudio } from "@/components/lab/LabMotionStudio";
+import { ExperimentPreview } from "@/components/lab/ExperimentPreview";
 import { AlgorithmVisualizer } from "@/components/lab/AlgorithmVisualizer";
 import { KnnPlayground } from "@/components/lab/KnnPlayground";
 import { DevTerminal } from "@/components/lab/DevTerminal";
@@ -11,7 +13,7 @@ import { siteUrl } from "@/config/site";
 export const metadata: Metadata = {
   title: "Lab",
   description:
-    "The Engineering Lab: working interactive experiments in algorithms, k-nearest-neighbours and a read-only developer terminal.",
+    "The Engineering Lab: tune spring and tween motion, explore sorting and k-nearest-neighbours, and try a read-only developer terminal.",
   ...(siteUrl ? { alternates: { canonical: "/lab" } } : {}),
   openGraph: {
     title: "Lab · Vinit Kumar",
@@ -64,21 +66,22 @@ export default function LabPage() {
                   <p className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-ink-muted">
                     {String(index + 1).padStart(2, "0")}
                   </p>
-                  <h2 className="mt-2 text-[1.15rem] font-semibold tracking-tight text-ink transition-colors group-hover:text-flame">
+                  <div className="mt-3"><ExperimentPreview experimentId={experiment.id} /></div>
+                  <h2 className="mt-4 text-[1.15rem] font-semibold tracking-tight text-ink transition-colors group-hover:text-flame">
                     {experiment.title}
                   </h2>
-                <p className="mt-2 text-[0.8125rem] leading-relaxed text-ink-soft">
-                  {experiment.summary}
-                </p>
-                <ul className="mt-3 flex-1 space-y-1.5 border-t pt-3 text-[0.6875rem] leading-relaxed text-ink-muted" style={{ borderColor: "var(--editorial-border)" }}>
-                  {experiment.capabilities.map((capability) => (
-                    <li key={capability} className="flex gap-1.5">
-                      <span className="mt-[0.4rem] h-1 w-1 shrink-0 rounded-full bg-flame" aria-hidden="true" />
-                      {capability}
-                    </li>
-                  ))}
-                </ul>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-flame">
+                  <p className="mt-2 text-[0.8125rem] leading-relaxed text-ink-soft">
+                    {experiment.summary}
+                  </p>
+                  <ul className="mt-3 flex-1 space-y-1.5 border-t pt-3 text-[0.6875rem] leading-relaxed text-ink-muted" style={{ borderColor: "var(--editorial-border)" }}>
+                    {experiment.capabilities.map((capability) => (
+                      <li key={capability} className="flex gap-1.5">
+                        <span className="mt-[0.4rem] h-1 w-1 shrink-0 rounded-full bg-flame" aria-hidden="true" />
+                        {capability}
+                      </li>
+                    ))}
+                  </ul>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-flame">
                     Open experiment
                     <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </span>
@@ -89,26 +92,11 @@ export default function LabPage() {
         </ol>
 
         <div className="mt-20 space-y-20 lg:mt-28 lg:space-y-28">
+          <LabMotionStudio />
           <AlgorithmVisualizer />
           <KnnPlayground />
           <DevTerminal />
         </div>
-
-        <SectionReveal>
-          <div
-            className="mt-20 rounded-[18px] border border-dashed px-7 py-9 text-center lg:mt-28"
-            style={{ borderColor: "var(--editorial-border)" }}
-          >
-            <p className="font-serif text-[clamp(1.25rem,2.2vw,1.65rem)] italic text-ink">
-              More experiments are being prepared.
-            </p>
-            <p className="mx-auto mt-2.5 max-w-[34rem] text-[0.875rem] leading-relaxed text-ink-muted">
-              New experiments are prepared, verified and published here as they are finished. The
-              current categories stay open:{" "}
-              {labCategories.map((category) => category.label.toLowerCase()).join(", ")}.
-            </p>
-          </div>
-        </SectionReveal>
       </div>
     </main>
   );
