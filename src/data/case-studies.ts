@@ -22,6 +22,9 @@ export type CaseStudyData = {
   positioning: string;
   illustrationCaption: string;
   sourceNote: string;
+  engineering: { challenge: string; decision: string; tradeoff: string };
+  result: string;
+  limitation: string;
   problem: {
     summary: string;
     audience: string;
@@ -64,10 +67,18 @@ export const caseStudies: Record<ProjectId, CaseStudyData> = {
     illustrationCaption:
       "Conceptual interface artwork — not a product screenshot and not a live labour-market chart.",
     sourceNote:
-      "The unified workspace is present on the public feature/frontend-unified-app branch. The current main branch is documentation-only; module availability and data status below follow the workspace’s own README and release notes.",
+      "Vinit’s merged PR #47 defines the API contract; PR #48 establishes the FastAPI foundation. The default branch is primarily documentation, so these PRs—not a complete live dashboard—are the implementation evidence.",
+    engineering: {
+      challenge: "Labour-market sources can differ in geography, time period and meaning. Combining them without provenance can make sample data look official or imply a skill-gap result the source data cannot support.",
+      decision: "I defined API contracts that keep official and sample figures distinct, then added FastAPI request tracing and consistent error responses with four pytest cases.",
+      tradeoff: "Keep unsupported analytics unavailable instead of publishing a more complete-looking but unvalidated dashboard result.",
+    },
+    result: "My résumé records the API contract and FastAPI foundation, including four tests for health, missing routes and request-ID handling. The related PRs are merged.",
+    limitation: "The complete dashboard API and validated labour-market analytics remain incomplete. The merged foundation does not establish forecasting or a finished dashboard.",
     problem: {
       summary:
-        "Workforce planning depends on evidence scattered across different sources, periods and levels of detail. A dashboard can make those signals easier to explore, but only if it keeps their source and limitations visible.",
+        "A labour-market dashboard is only useful when a planner can tell official figures from sample data and understand which source, place and period each result represents.",
+
       audience:
         "The project is positioned for workforce planners and analysts comparing labour-market indicators across places and occupations.",
       limitation:
@@ -213,10 +224,18 @@ export const caseStudies: Record<ProjectId, CaseStudyData> = {
     illustrationCaption:
       "Conceptual workflow artwork — the project repository labels its visuals illustrative; this is not a product screenshot.",
     sourceNote:
-      "Status follows the public BriefReady repository’s contract v4.1.2 release-candidate notes and backend deployment evidence. The 40/40 gate result is backend evidence, not proof of full production readiness.",
+      "The public repository has merged PRs #4, #9 and #10 for the freelancer workspace, integration baseline and accessible product tour. The repository’s 40 passing checks are team backend results, not end-to-end acceptance; the external demo was not verified for this release.",
+    engineering: {
+      challenge: "Illustrative example: a client asks for online booking. Does that mean a request for staff approval, or a time slot confirmed immediately? A polished brief can hide that unanswered decision.",
+      decision: "I led a five-person team and integrated Gemini suggestions beside the client’s original message. Freelancers compare the proposal with its source before choosing whether to accept it.",
+      tradeoff: "A human review step takes longer than silently accepting an AI completion, but keeps a suggestion from becoming a client commitment without approval.",
+    },
+    result: "The team delivered the freelancer workflow. My résumé records 10 frontend regression tests for stale responses, unsupported decisions and brief export order/Unicode, plus a six-card tour with swipe, keyboard and reduced-motion support.",
+    limitation: "The project remains a release candidate. Integrated browser and full production acceptance are unverified; the reported 40 backend checks are not end-to-end acceptance.",
     problem: {
       summary:
-        "A request can sound agreed while leaving material decisions unresolved. A one-shot brief generator may turn those gaps into plausible features that were never discussed, increasing the risk of rework and scope disputes.",
+        "Illustrative example: a client asks for online booking. That could mean a request for staff approval or an instantly confirmed slot. BriefReady is designed to surface this ambiguity before it becomes a commitment.",
+
       audience:
         "The project is designed for freelancers, small development teams and non-technical clients who need clear commitments and useful questions in business language.",
       limitation:
@@ -357,10 +376,17 @@ export const caseStudies: Record<ProjectId, CaseStudyData> = {
     illustrationCaption:
       "Conceptual operations illustration — the project README says product screenshots are not yet published.",
     sourceNote:
-      "Status follows the public PolarLog README and source tree. The project is described as an active Smart India Hackathon prototype; no live demo or production deployment is claimed here.",
+      "Vinit’s résumé identifies a frontend redesign contribution. The linked commit records the redesign in a team repository; no live product demo or production deployment was verified.",
+    engineering: {
+      challenge: "The prototype brings cargo, shipments and station inventory into one interface for a complex logistics context. The public evidence verifies the redesign contribution, not whether the workflow was field-tested.",
+      decision: "I redesigned the frontend interface around the project’s logistics workflow. I keep my claim to that interface contribution rather than attributing the whole team prototype to myself.",
+      tradeoff: "A clearer interface can organize the prototype, but without usability testing or an operational deployment it cannot establish that the workflow works in the field.",
+    },
+    result: "My résumé records a frontend redesign for the PolarLog logistics prototype; the linked commit is the public source evidence.",
+    limitation: "This remains a team prototype. The linked source does not verify deployment, backend behavior, AI assistance, offline reliability or field use.",
     problem: {
       summary:
-        "Remote expeditions coordinate supplies, stations, people and shipments in conditions where connectivity may be unreliable. Disconnected manual records can make it harder to answer what is moving, where it is needed and what requires attention.",
+        "PolarLog’s prototype brings cargo, shipments and station inventory into a shared logistics interface for research stations.",
       audience:
         "The repository positions the system for expedition coordinators and teams managing logistics and station operations for Indian polar missions.",
       limitation:

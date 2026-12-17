@@ -11,11 +11,12 @@ type ActiveProjectDetailsProps = {
   category: string;
   context?: string;
   summary: string;
+  role: string;
   contribution: string;
+  status: string;
   maturity: string;
   stack: string[];
-  links: { caseStudy: string; repo: string; demo?: string };
-  demoNote?: string;
+  links: { caseStudy: string; repo: string; evidence?: { label: string; url: string }[] };
   onPreview: () => void;
 };
 
@@ -32,11 +33,12 @@ export function ActiveProjectDetails({
   category,
   context,
   summary,
+  role,
   contribution,
+  status,
   maturity,
   stack,
   links,
-  demoNote,
   onPreview,
 }: ActiveProjectDetailsProps) {
   const [expanded, setExpanded] = useState(false);
@@ -63,8 +65,13 @@ export function ActiveProjectDetails({
       )}
 
       <p className="mt-4 max-w-[32rem] text-[0.9375rem] leading-[1.7] text-ink-soft">{summary}</p>
+      <p className="mt-3 text-[0.8125rem] font-semibold text-ink">{role}</p>
+      <p className="mt-2 max-w-[32rem] text-[0.8125rem] leading-relaxed text-ink-soft">{contribution}</p>
+      <p className="mt-3 inline-flex rounded-full border px-3 py-1 text-[0.6875rem] font-semibold text-ink-muted" style={{ borderColor: "var(--editorial-border)" }}>
+        {status}
+      </p>
 
-      <ul className="mt-5 flex flex-wrap gap-1.5">
+      <ul className="mt-4 flex flex-wrap gap-1.5">
         {stack.map((tech) => (
           <li key={tech} className="skill-chip">
             {tech}
@@ -74,7 +81,7 @@ export function ActiveProjectDetails({
 
       {/* Progressive disclosure — verified contribution + maturity */}
       <div className="mt-5">
-        <button
+          <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
@@ -87,31 +94,16 @@ export function ActiveProjectDetails({
           >
             <path d="M4 2.5 8 6l-4 3.5" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />
           </svg>
-          Project details
+          Maturity details
         </button>
         <div
           className="grid transition-[grid-template-rows] duration-[400ms] ease-out"
           style={{ gridTemplateRows: expanded ? "1fr" : "0fr" }}
         >
           <div className="overflow-hidden">
-            <dl className="mt-4 space-y-3 border-l pl-4" style={{ borderColor: "var(--divider)" }}>
-              <div>
-                <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-                  Contribution
-                </dt>
-                <dd className="mt-1 max-w-[30rem] text-[0.875rem] leading-relaxed text-ink-soft">
-                  {contribution}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-                  Maturity
-                </dt>
-                <dd className="mt-1 max-w-[30rem] text-[0.875rem] leading-relaxed text-ink-soft">
-                  {maturity}
-                </dd>
-              </div>
-            </dl>
+            <p className="mt-4 max-w-[30rem] border-l pl-4 text-[0.875rem] leading-relaxed text-ink-soft" style={{ borderColor: "var(--divider)" }}>
+              {maturity}
+            </p>
           </div>
         </div>
       </div>
@@ -154,27 +146,7 @@ export function ActiveProjectDetails({
             </svg>
           </a>
         )}
-        {links.demo && (
-          <a
-            href={links.demo}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-[0.875rem] font-semibold text-ink transition-colors hover:border-flame hover:text-flame"
-            style={{ borderColor: "color-mix(in srgb, var(--text-primary) 26%, transparent)" }}
-            aria-describedby={demoNote ? "project-demo-note" : undefined}
-          >
-            Live demo
-            <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" aria-hidden="true">
-              <path d="M3 9 9 3M4 3h5v5" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-            </svg>
-          </a>
-        )}
       </div>
-      {demoNote && (
-        <p id="project-demo-note" className="mt-3 max-w-[34rem] text-[0.6875rem] leading-relaxed text-ink-muted">
-          {demoNote}
-        </p>
-      )}
     </div>
   );
 }

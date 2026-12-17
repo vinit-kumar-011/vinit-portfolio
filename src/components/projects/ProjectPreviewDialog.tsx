@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import {
   createContext,
   useCallback,
@@ -34,13 +35,12 @@ const dialogPreviews: Record<string, ReactNode> = {
   polarlog: <PolarLogOps />,
 };
 
-function LinkButton({ href, label, icon, describedBy }: { href: string; label: string; icon: ReactNode; describedBy?: string }) {
+function LinkButton({ href, label, icon }: { href: string; label: string; icon: ReactNode }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-describedby={describedBy}
       className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[0.8125rem] font-semibold transition-colors hover:border-flame hover:text-flame"
       style={{ borderColor: "var(--divider)" }}
     >
@@ -152,12 +152,17 @@ function ProjectPreviewDialog({ project, onClose }: { project: Project; onClose:
         <p className="mt-4 text-sm leading-relaxed text-ink-soft">{project.summary}</p>
 
         <div className="mt-5">
+          <p className="eyebrow">Vinit’s role</p>
+          <p className="mt-1.5 text-sm text-ink-soft">{project.role}</p>
+        </div>
+
+        <div className="mt-5">
           <p className="eyebrow">Contribution</p>
           <p className="mt-1.5 text-sm text-ink-soft">{project.contribution}</p>
         </div>
 
         <div className="mt-5">
-          <p className="eyebrow">Maturity</p>
+          <p className="eyebrow">Status · {project.status}</p>
           <p className="mt-1.5 text-sm text-ink-soft">{project.maturity}</p>
         </div>
 
@@ -187,13 +192,12 @@ function ProjectPreviewDialog({ project, onClose }: { project: Project; onClose:
               </div>
             )}
           </div>
-          <p className="mt-2 text-[0.6875rem] text-ink-muted">
-            Conceptual UI visualisation — not a product screenshot. Authentic screenshots replace
-            this placeholder when supplied.
-          </p>
+            <p className="mt-2 text-[0.6875rem] text-ink-muted">
+              Conceptual domain illustration — not a product screenshot or live application screen.
+            </p>
         </div>
 
-        {(project.links.caseStudy || project.links.repo || project.links.demo) && (
+        {(project.links.caseStudy || project.links.repo || project.links.evidence.length > 0) && (
           <div className="mt-6 flex flex-wrap gap-2.5">
             {project.links.caseStudy && (
               <Link
@@ -219,30 +223,15 @@ function ProjectPreviewDialog({ project, onClose }: { project: Project; onClose:
                 }
               />
             )}
-            {project.links.demo && (
+            {project.links.evidence.map((source) => (
               <LinkButton
-                href={project.links.demo}
-                label="Live demo"
-                describedBy={project.demoNote ? "dialog-demo-note" : undefined}
-                icon={
-                  <svg viewBox="0 0 12 12" className="h-3 w-3" aria-hidden="true">
-                    <path
-                      d="M3 9 9 3M4 3h5v5"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      fill="none"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                }
+                key={source.url}
+                href={source.url}
+                label={source.label}
+                icon={<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />}
               />
-            )}
+            ))}
           </div>
-        )}
-        {project.demoNote && (
-          <p id="dialog-demo-note" className="mt-3 text-[0.6875rem] leading-relaxed text-ink-muted">
-            {project.demoNote}
-          </p>
         )}
       </motion.div>
     </motion.div>
