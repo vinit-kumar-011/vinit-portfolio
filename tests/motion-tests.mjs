@@ -48,20 +48,42 @@ const browser = await chromium.launch();
   }));
   check("entrance: decorative subject enters with GSAP motion", Number(playing.opacity) < 0.95 && playing.transform !== "none", JSON.stringify(playing));
 
-  // Settles fully visible before ~2.3s.
-  await page.waitForTimeout(2400);
-  const settled = await page.evaluate(() => {
-    const els = [...document.querySelectorAll("[data-entrance]")];
-    return els.map((el) => {
-      const cs = getComputedStyle(el);
-      return { o: parseFloat(cs.opacity), el: el.getAttribute("data-entrance") };
-    });
-  });
-  const hidden = settled.filter((s) => s.o < 0.95);
+  // Wait on the actual entrance state, but keep the original 2.5s total
+  // navigation-to-settlement budget. A fixed sleep after the subject begins
+  // does not synchronize with the timeline and can hide a delayed entrance.
+  const settledBeforeDeadline = await page.evaluate(() =>
+    Math.max(1, 2500 - performance.now()),
+  );
+  let entranceSettled = false;
+  try {
+    await page.waitForFunction(
+      () => {
+        const elements = [...document.querySelectorAll("[data-entrance]")];
+        return elements.length > 0 && elements.every(
+          (element) => Number.parseFloat(getComputedStyle(element).opacity) >= 0.95,
+        );
+      },
+      null,
+      { timeout: settledBeforeDeadline, polling: 50 },
+    );
+    entranceSettled = true;
+  } catch {
+    // Keep the final computed state for a useful failure message below.
+  }
+  const settled = await page.evaluate(() => ({
+    elapsedMs: performance.now(),
+    elements: [...document.querySelectorAll("[data-entrance]")].map((element) => ({
+      opacity: Number.parseFloat(getComputedStyle(element).opacity),
+      name: element.getAttribute("data-entrance"),
+    })),
+  }));
+  const hidden = settled.elements.filter((element) => element.opacity < 0.95);
   check(
-    "entrance: all elements settled visible ≤2.5s",
-    hidden.length === 0,
-    hidden.map((h) => `${h.el}=${h.o.toFixed(2)}`).join(", "),
+    "entrance: all elements settle within 2.5s of navigation",
+    entranceSettled && settled.elapsedMs <= 2500,
+    hidden.length
+      ? `${hidden.map((element) => `${element.name}=${element.opacity.toFixed(2)}`).join(", ")}; ${settled.elapsedMs.toFixed(0)}ms`
+      : `${settled.elapsedMs.toFixed(0)}ms from navigation`,
   );
   check("entrance: sessionStorage flag set", await page.evaluate(() => sessionStorage.getItem("vinit-entrance-played") === "1"));
   check("entrance: no console errors", errors.length === 0, errors[0] ?? "");
