@@ -1,0 +1,29 @@
+{
+  "route": "http://127.0.0.1:3300/empty.html",
+  "browser": "158.0.8127.0",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 3
+  },
+  "throttling": {
+    "latencyMs": 150,
+    "downloadMbps": 1.6,
+    "uploadMbps": 0.75,
+    "cpuSlowdown": 4
+  },
+  "settleMs": 1000,
+  "maxMs": 2500,
+  "lcpMs": null,
+  "lcpElement": null,
+  "lcpImageUrl": null,
+  "lcpPhasesMs": null,
+  "initialJavaScriptBytes": 0,
+  "initialImageBytes": 0,
+  "heroImageBytes": 0,
+  "lcpCandidates": [],
+  "resources": [],
+  "javaScriptResources": [],
+  "imageResources": [],
+  "heroImages": []
+}

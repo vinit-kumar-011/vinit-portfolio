@@ -1,0 +1,8 @@
+command palette opens via Ctrl+K ✓
+palette closes on Escape ✓
+theme toggle switches to light ✓
+focus trail: a(Résumé) → button(Open SHRAMIK proje) → button(Open BriefReady pr) → button(Open PolarLog proj) → a(Explore My Work) → a(Download résumé (P)
+keyboard navigation reaches controls ✓
+mobile menu opens ✓
+mobile menu closes ✓
+ALL INTERACTION TESTS PASSED

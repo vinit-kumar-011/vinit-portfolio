@@ -1,0 +1,177 @@
+PASS  projects directory responds successfully — 200
+PASS  projects directory has route-specific title
+PASS  projects directory has description metadata
+PASS  projects directory lists three case studies
+PASS  projects directory art is clearly conceptual
+PASS  shared footer exposes all homepage anchors
+PASS  Projects is discoverable in primary navigation
+PASS  shramik: case study responds successfully — 200
+PASS  shramik: route-specific H1
+PASS  shramik: evidence and maturity qualifiers present
+PASS  shramik: conceptual artwork disclaimer visible
+PASS  shramik: repository link is present
+PASS  shramik: full homepage anchors work from route
+PASS  shramik: case study metadata is specific
+PASS  shramik: workflow tablist exposes three steps
+PASS  shramik: ArrowRight selects and focuses next workflow step
+PASS  shramik: End selects final step
+PASS  shramik: Home returns to first step
+PASS  shramik: reduced-motion panel is visible immediately
+PASS  briefready: case study responds successfully — 200
+PASS  briefready: route-specific H1
+PASS  briefready: evidence and maturity qualifiers present
+PASS  briefready: conceptual artwork disclaimer visible
+PASS  briefready: repository link is present
+PASS  briefready: full homepage anchors work from route
+PASS  briefready: case study metadata is specific
+PASS  briefready: workflow tablist exposes three steps
+PASS  briefready: ArrowRight selects and focuses next workflow step
+PASS  briefready: End selects final step
+PASS  briefready: Home returns to first step
+PASS  briefready: reduced-motion panel is visible immediately
+PASS  polarlog: case study responds successfully — 200
+PASS  polarlog: route-specific H1
+PASS  polarlog: evidence and maturity qualifiers present
+PASS  polarlog: conceptual artwork disclaimer visible
+PASS  polarlog: repository link is present
+PASS  polarlog: full homepage anchors work from route
+PASS  polarlog: case study metadata is specific
+PASS  polarlog: workflow tablist exposes three steps
+PASS  polarlog: ArrowRight selects and focuses next workflow step
+PASS  polarlog: End selects final step
+PASS  polarlog: Home returns to first step
+PASS  polarlog: reduced-motion panel is visible immediately
+PASS  unknown project slug returns 404 — 404
+PASS  about page responds successfully
+PASS  about page identifies confirmed education and location
+PASS  about page links to projects and contact
+PASS  contact page responds successfully
+PASS  contact page has route-specific title
+PASS  contact page has confirmed mailto address
+PASS  contact page links to the confirmed GitHub and LinkedIn profiles
+PASS  copy control has a live announcement target
+PASS  keyboard activation gives copy feedback — Email address copied to clipboard.
+PASS  clipboard contains the confirmed address
+PASS  command palette includes page actions
+PASS  palette section action navigates to homepage contact from nested route
+PASS  browser back returns from homepage anchor to case study
+PASS  primary navigation opens dedicated About route
+PASS  mobile menu moves initial focus to Close
+PASS  mobile menu keeps keyboard focus inside dialog
+PASS  Escape closes mobile menu and restores its trigger
+PASS  overflow: /projects · dark · 320px
+PASS  overflow: /projects · dark · 390px
+PASS  overflow: /projects · dark · 430px
+PASS  overflow: /projects · dark · 768px
+PASS  overflow: /projects · dark · 1024px
+PASS  overflow: /projects · dark · 1280px
+PASS  overflow: /projects · dark · 1440px
+PASS  overflow: /projects · dark · 1560px
+PASS  theme persists on /projects (dark)
+PASS  overflow: /projects/shramik · dark · 320px
+PASS  overflow: /projects/shramik · dark · 390px
+PASS  overflow: /projects/shramik · dark · 430px
+PASS  overflow: /projects/shramik · dark · 768px
+PASS  overflow: /projects/shramik · dark · 1024px
+PASS  overflow: /projects/shramik · dark · 1280px
+PASS  overflow: /projects/shramik · dark · 1440px
+PASS  overflow: /projects/shramik · dark · 1560px
+PASS  theme persists on /projects/shramik (dark)
+PASS  overflow: /projects/briefready · dark · 320px
+PASS  overflow: /projects/briefready · dark · 390px
+PASS  overflow: /projects/briefready · dark · 430px
+PASS  overflow: /projects/briefready · dark · 768px
+PASS  overflow: /projects/briefready · dark · 1024px
+PASS  overflow: /projects/briefready · dark · 1280px
+PASS  overflow: /projects/briefready · dark · 1440px
+PASS  overflow: /projects/briefready · dark · 1560px
+PASS  theme persists on /projects/briefready (dark)
+PASS  overflow: /projects/polarlog · dark · 320px
+PASS  overflow: /projects/polarlog · dark · 390px
+PASS  overflow: /projects/polarlog · dark · 430px
+PASS  overflow: /projects/polarlog · dark · 768px
+PASS  overflow: /projects/polarlog · dark · 1024px
+PASS  overflow: /projects/polarlog · dark · 1280px
+PASS  overflow: /projects/polarlog · dark · 1440px
+PASS  overflow: /projects/polarlog · dark · 1560px
+PASS  theme persists on /projects/polarlog (dark)
+PASS  overflow: /about · dark · 320px
+PASS  overflow: /about · dark · 390px
+PASS  overflow: /about · dark · 430px
+PASS  overflow: /about · dark · 768px
+PASS  overflow: /about · dark · 1024px
+PASS  overflow: /about · dark · 1280px
+PASS  overflow: /about · dark · 1440px
+PASS  overflow: /about · dark · 1560px
+PASS  theme persists on /about (dark)
+PASS  overflow: /contact · dark · 320px
+PASS  overflow: /contact · dark · 390px
+PASS  overflow: /contact · dark · 430px
+PASS  overflow: /contact · dark · 768px
+PASS  overflow: /contact · dark · 1024px
+PASS  overflow: /contact · dark · 1280px
+PASS  overflow: /contact · dark · 1440px
+PASS  overflow: /contact · dark · 1560px
+PASS  theme persists on /contact (dark)
+PASS  overflow: /projects · light · 320px
+PASS  overflow: /projects · light · 390px
+PASS  overflow: /projects · light · 430px
+PASS  overflow: /projects · light · 768px
+PASS  overflow: /projects · light · 1024px
+PASS  overflow: /projects · light · 1280px
+PASS  overflow: /projects · light · 1440px
+PASS  overflow: /projects · light · 1560px
+PASS  theme persists on /projects (light)
+PASS  overflow: /projects/shramik · light · 320px
+PASS  overflow: /projects/shramik · light · 390px
+PASS  overflow: /projects/shramik · light · 430px
+PASS  overflow: /projects/shramik · light · 768px
+PASS  overflow: /projects/shramik · light · 1024px
+PASS  overflow: /projects/shramik · light · 1280px
+PASS  overflow: /projects/shramik · light · 1440px
+PASS  overflow: /projects/shramik · light · 1560px
+PASS  theme persists on /projects/shramik (light)
+PASS  overflow: /projects/briefready · light · 320px
+PASS  overflow: /projects/briefready · light · 390px
+PASS  overflow: /projects/briefready · light · 430px
+PASS  overflow: /projects/briefready · light · 768px
+PASS  overflow: /projects/briefready · light · 1024px
+PASS  overflow: /projects/briefready · light · 1280px
+PASS  overflow: /projects/briefready · light · 1440px
+PASS  overflow: /projects/briefready · light · 1560px
+PASS  theme persists on /projects/briefready (light)
+PASS  overflow: /projects/polarlog · light · 320px
+PASS  overflow: /projects/polarlog · light · 390px
+PASS  overflow: /projects/polarlog · light · 430px
+PASS  overflow: /projects/polarlog · light · 768px
+PASS  overflow: /projects/polarlog · light · 1024px
+PASS  overflow: /projects/polarlog · light · 1280px
+PASS  overflow: /projects/polarlog · light · 1440px
+PASS  overflow: /projects/polarlog · light · 1560px
+PASS  theme persists on /projects/polarlog (light)
+PASS  overflow: /about · light · 320px
+PASS  overflow: /about · light · 390px
+PASS  overflow: /about · light · 430px
+PASS  overflow: /about · light · 768px
+PASS  overflow: /about · light · 1024px
+PASS  overflow: /about · light · 1280px
+PASS  overflow: /about · light · 1440px
+PASS  overflow: /about · light · 1560px
+PASS  theme persists on /about (light)
+PASS  overflow: /contact · light · 320px
+PASS  overflow: /contact · light · 390px
+PASS  overflow: /contact · light · 430px
+PASS  overflow: /contact · light · 768px
+PASS  overflow: /contact · light · 1024px
+PASS  overflow: /contact · light · 1280px
+PASS  overflow: /contact · light · 1440px
+PASS  overflow: /contact · light · 1560px
+PASS  theme persists on /contact (light)
+PASS  robots.txt route responds — 200
+PASS  sitemap.xml route responds — 200
+PASS  theme bootstrap remains executable in server HTML
+PASS  canonical host matches the configured production origin — https://vinitdev.cv/contact
+PASS  no uncaught browser page errors
+PASS  next-themes remount produces no React script warning
+
+ALL STAGE F TESTS PASSED (175 checks)

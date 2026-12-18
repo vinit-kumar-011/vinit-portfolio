@@ -1,0 +1,122 @@
+PASS  registry: #home exists
+PASS  registry: #work exists
+PASS  registry: #expertise exists
+PASS  registry: #about exists
+PASS  registry: #journey exists
+PASS  registry: #lab exists
+PASS  registry: #github exists
+PASS  registry: #contact exists
+PASS  eyebrow: "02 / SELECTED WORK"
+PASS  eyebrow: "03 / ENGINEERING LAB"
+PASS  eyebrow: "04 / ABOUT ME & SKILLS"
+PASS  eyebrow: "05 / TECHNICAL EXPERTISE"
+PASS  eyebrow: "06 / THE JOURNEY"
+PASS  eyebrow: "07 / ENGINEERING ACTIVITY"
+PASS  eyebrow: "08 / GET IN TOUCH"
+PASS  heading copy: "Built with"
+PASS  heading copy: "purpose."
+PASS  heading copy: "My engineering"
+PASS  heading copy: "toolkit."
+PASS  heading copy: "Curious by nature."
+PASS  heading copy: "Technical by choice."
+PASS  heading copy: "A few dated"
+PASS  heading copy: "milestones."
+PASS  heading copy: "Where curiosity becomes"
+PASS  heading copy: "code."
+PASS  heading copy: "The work behind the"
+PASS  heading copy: "work."
+PASS  heading copy: "Let's build"
+PASS  heading copy: "something meaningful."
+PASS  progress indicator covers 8 sections — Section 1 of 8
+PASS  page: no console errors after load
+PASS  stack: three independent keyed cards
+PASS  stack: default front = BriefReady
+PASS  info: mirrors front card (BriefReady)
+PASS  stack: next advances to SHRAMIK — SHRAMIK
+PASS  info: synced to SHRAMIK
+PASS  stack: next advances to PolarLog
+PASS  stack: circular order returns to BriefReady
+PASS  stack: prev reverses to PolarLog
+PASS  rapid clicks: still exactly 3 cards — 3
+PASS  rapid clicks: exactly one front card — PolarLog
+PASS  rapid clicks: circular ordering intact (each project exactly once) — ["BriefReady","SHRAMIK","PolarLog"]
+PASS  rapid clicks: info still matches front card — PolarLog / PolarLog
+PASS  direct selection: BriefReady to front
+PASS  keyboard: ArrowRight advances the focused stack — PolarLog
+PASS  keyboard: ArrowLeft returns to BriefReady
+PASS  swipe: drag left advances the stack — PolarLog
+PASS  direct selection: PolarLog can be brought to front
+PASS  stack: front card opens project dialog
+PASS  dialog: shows PolarLog verified maturity
+PASS  dialog: no demo button for PolarLog
+PASS  dialog: Escape closes
+PASS  stack flow: no console errors
+PASS  hero panel dialog: opens (BriefReady)
+PASS  dialog: exact BriefReady maturity wording
+PASS  dialog: exact BriefReady contribution wording
+PASS  dialog: BriefReady links to the case study and verified PR evidence
+PASS  work dialog: opens (SHRAMIK)
+PASS  dialog: SHRAMIK name uppercase
+PASS  dialog: SHRAMIK role attribution stays scoped
+PASS  dialog: SHRAMIK maturity limits stay visible
+PASS  journey: project details link exists
+PASS  journey: project details opens a case study
+PASS  palette: opens with Ctrl+K
+PASS  palette: first entry selected initially
+PASS  palette: ArrowDown moves selection
+PASS  palette: ArrowUp moves selection back
+PASS  palette: Enter activates + closes
+PASS  palette: Escape dismisses
+PASS  palette: focus restored to invoking control — Open command palette Ctrl K
+PASS  palette: Skills section entry present
+PASS  palette: GitHub entry present
+PASS  lab: four working experiment cards are featured
+PASS  lab: no redundant coming-soon panel
+PASS  github: profile link
+PASS  github: concrete merged PRs and language evidence are shown
+PASS  github: decorative heatmap removed
+PASS  github: no fabricated stats claims
+PASS  github: zero-count repository badges are omitted
+PASS  github: merged pull-request evidence links to public source
+PASS  contact: GitHub CTA present
+PASS  contact: confirmed email is published
+PASS  contact: confirmed LinkedIn profile is linked
+PASS  contact: résumé route is one click away
+PASS  journey: dated project roles are visible
+PASS  journey: no victory/award/finalist claims
+PASS  privacy: "ResQGrid" not rendered
+PASS  privacy: "RiskRadar" not rendered
+PASS  privacy: "Event-Pulse" not rendered
+PASS  privacy: "Loan Default" not rendered
+PASS  footer: dynamic year present
+PASS  footer: back-to-top control
+PASS  footer: 8 homepage section links work from any route
+PASS  footer: inactive Writing link omitted
+PASS  work details: SHRAMIK contribution shown
+PASS  work details: stack chips shown
+PASS  work details: bounded maturity qualification shown
+PASS  honesty sweep: no console errors
+PASS  overflow: none at 320px (dark)
+PASS  overflow: none at 390px (dark)
+PASS  overflow: none at 430px (dark)
+PASS  overflow: none at 768px (dark)
+PASS  overflow: none at 1024px (dark)
+PASS  overflow: none at 1100px (dark)
+PASS  overflow: none at 1280px (dark)
+PASS  overflow: none at 1440px (dark)
+PASS  overflow: none at 1560px (dark)
+PASS  theme sweep (dark): no console errors
+PASS  overflow: none at 320px (light)
+PASS  overflow: none at 390px (light)
+PASS  overflow: none at 430px (light)
+PASS  overflow: none at 768px (light)
+PASS  overflow: none at 1024px (light)
+PASS  overflow: none at 1100px (light)
+PASS  overflow: none at 1280px (light)
+PASS  overflow: none at 1440px (light)
+PASS  overflow: none at 1560px (light)
+PASS  theme: light class applied via toggle
+PASS  theme sweep (light): no console errors
+PASS  reduced motion: stack reorders instantly (no animation tail) — matrix3d(0.743886, 0.0676989,  vs matrix3d(0.743886, 0.0676989,
+
+ALL STAGE E TESTS PASSED

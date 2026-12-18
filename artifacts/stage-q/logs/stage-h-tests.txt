@@ -1,0 +1,97 @@
+PASS  robots.txt allows crawling and names the canonical sitemap — User-Agent: * | Allow: / | Host: https://vinitdev.cv | Sitemap: https://vinitdev.cv/sitemap.xml |
+PASS  sitemap lists every indexable route
+PASS  sitemap stays on the canonical host
+PASS  HTML résumé appears exactly once in the sitemap
+PASS  /: 200 — 200
+PASS  /: security headers present
+PASS  /: canonical is the production origin
+PASS  /: canonical matches production origin — https://vinitdev.cv
+PASS  /: og:title present — Vinit Kumar — Software developer focused on frontend engineering and applied AI
+PASS  /: exactly one h1 — 1
+PASS  /: document starts at h1 — 1
+PASS  /: structured data parses as JSON — Person,WebSite
+PASS  /projects: 200 — 200
+PASS  /projects: security headers present
+PASS  /projects: canonical is the production origin
+PASS  /projects: canonical matches production origin — https://vinitdev.cv/projects
+PASS  /projects: og:title present — Projects · Vinit Kumar
+PASS  /projects: exactly one h1 — 1
+PASS  /projects: document starts at h1 — 1
+PASS  /projects: structured data parses as JSON — Person,WebSite
+PASS  /projects/shramik: 200 — 200
+PASS  /projects/shramik: security headers present
+PASS  /projects/shramik: canonical is the production origin
+PASS  /projects/shramik: canonical matches production origin — https://vinitdev.cv/projects/shramik
+PASS  /projects/shramik: og:title present — SHRAMIK · Vinit Kumar
+PASS  /projects/shramik: exactly one h1 — 1
+PASS  /projects/shramik: document starts at h1 — 1
+PASS  /projects/shramik: structured data parses as JSON — BreadcrumbList,CreativeWork,Person,WebSite
+PASS  /projects/briefready: 200 — 200
+PASS  /projects/briefready: security headers present
+PASS  /projects/briefready: canonical is the production origin
+PASS  /projects/briefready: canonical matches production origin — https://vinitdev.cv/projects/briefready
+PASS  /projects/briefready: og:title present — BriefReady · Vinit Kumar
+PASS  /projects/briefready: exactly one h1 — 1
+PASS  /projects/briefready: document starts at h1 — 1
+PASS  /projects/briefready: structured data parses as JSON — BreadcrumbList,CreativeWork,Person,WebSite
+PASS  /projects/polarlog: 200 — 200
+PASS  /projects/polarlog: security headers present
+PASS  /projects/polarlog: canonical is the production origin
+PASS  /projects/polarlog: canonical matches production origin — https://vinitdev.cv/projects/polarlog
+PASS  /projects/polarlog: og:title present — PolarLog · Vinit Kumar
+PASS  /projects/polarlog: exactly one h1 — 1
+PASS  /projects/polarlog: document starts at h1 — 1
+PASS  /projects/polarlog: structured data parses as JSON — BreadcrumbList,CreativeWork,Person,WebSite
+PASS  /about: 200 — 200
+PASS  /about: security headers present
+PASS  /about: canonical is the production origin
+PASS  /about: canonical matches production origin — https://vinitdev.cv/about
+PASS  /about: og:title present — About · Vinit Kumar
+PASS  /about: exactly one h1 — 1
+PASS  /about: document starts at h1 — 1
+PASS  /about: structured data parses as JSON — ProfilePage,Person,WebSite
+PASS  /contact: 200 — 200
+PASS  /contact: security headers present
+PASS  /contact: canonical is the production origin
+PASS  /contact: canonical matches production origin — https://vinitdev.cv/contact
+PASS  /contact: og:title present — Contact · Vinit Kumar
+PASS  /contact: exactly one h1 — 1
+PASS  /contact: document starts at h1 — 1
+PASS  /contact: structured data parses as JSON — Person,WebSite
+PASS  /lab: 200 — 200
+PASS  /lab: security headers present
+PASS  /lab: canonical is the production origin
+PASS  /lab: canonical matches production origin — https://vinitdev.cv/lab
+PASS  /lab: og:title present — Lab · Vinit Kumar
+PASS  /lab: exactly one h1 — 1
+PASS  /lab: document starts at h1 — 1
+PASS  /lab: structured data parses as JSON — Person,WebSite
+PASS  /resume: 200 — 200
+PASS  /resume: security headers present
+PASS  /resume: canonical is the production origin
+PASS  /resume: canonical matches production origin — https://vinitdev.cv/resume
+PASS  /resume: og:title present — Résumé · Vinit Kumar
+PASS  /resume: exactly one h1 — 1
+PASS  /resume: document starts at h1 — 1
+PASS  /resume: structured data parses as JSON — Person,WebSite
+PASS  home emits Person and WebSite — Person,WebSite
+PASS  about emits ProfilePage — ProfilePage,Person,WebSite
+PASS  case study emits BreadcrumbList and CreativeWork — BreadcrumbList,CreativeWork,Person,WebSite
+PASS  /opengraph-image: 200 PNG at 1200x630 — 200 1200x630
+PASS  /projects/shramik/opengraph-image: 200 PNG at 1200x630 — 200 1200x630
+PASS  /projects/briefready/opengraph-image: 200 PNG at 1200x630 — 200 1200x630
+PASS  /projects/polarlog/opengraph-image: 200 PNG at 1200x630 — 200 1200x630
+PASS  /apple-icon: 200 PNG at 180x180 — 200 180x180
+PASS  icon.svg is still served — 200
+PASS  favicon.ico is served as an icon — 200 image/x-icon
+PASS  favicon.ico is a valid multi-resolution ICO — 16, 32, 48, 64
+PASS  HTML résumé is indexable — index, follow
+PASS  HTML résumé contains the recruiter overview
+PASS  raw PDF has a noindex response header
+PASS  KNN readout is labelled neighbour vote share
+PASS  KNN readout no longer says confidence
+PASS  preview deployments are noindex in metadata
+PASS  preview deployments are disallowed in robots.txt
+PASS  canonical origin is the owner-confirmed domain
+
+ALL STAGE H TESTS PASSED (95 checks)

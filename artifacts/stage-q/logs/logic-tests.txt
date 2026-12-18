@@ -1,0 +1,48 @@
+PASS  generateArray: requested length
+PASS  generateArray: deterministic by seed
+PASS  generateArray: values inside 5..100
+PASS  bubble: produces steps
+PASS  bubble: finishes sorted
+PASS  bubble: every step keeps the array length
+PASS  bubble: comparisons and swaps recorded
+PASS  selection: produces steps
+PASS  selection: finishes sorted
+PASS  selection: every step keeps the array length
+PASS  selection: comparisons and swaps recorded
+PASS  insertion: produces steps
+PASS  insertion: finishes sorted
+PASS  insertion: every step keeps the array length
+PASS  insertion: comparisons and swaps recorded
+PASS  merge: produces steps
+PASS  merge: finishes sorted
+PASS  merge: every step keeps the array length
+PASS  merge: comparisons and swaps recorded
+PASS  quick: produces steps
+PASS  quick: finishes sorted
+PASS  quick: every step keeps the array length
+PASS  quick: comparisons and swaps recorded
+PASS  clusters: three clusters of 14 — 42
+PASS  clusters: deterministic
+PASS  clusters: labels valid
+PASS  knn: predicts class A near its centre — 0
+PASS  knn: confidence is a fraction
+PASS  knn: neighbours are nearest-first
+PASS  knn: respects k
+PASS  knn: manhattan metric runs
+PASS  knn: k larger than the point set is clamped
+PASS  decision regions: full grid — 630
+PASS  decision regions: valid labels
+PASS  motion studio: stiffness clamped to lower bound
+PASS  motion studio: damping clamped to upper bound
+PASS  motion studio: mass and duration clamped
+PASS  motion studio: invalid numeric values and easing use safe defaults
+PASS  motion studio: reset returns a fresh default settings object
+PASS  motion studio: mode switch selects spring parameters
+PASS  motion studio: mode switch selects tween duration and easing
+PASS  motion studio: looping transition is marked
+PASS  motion studio: generated spring snippet matches control settings
+PASS  motion studio: generated tween snippet matches control settings
+PASS  motion studio: snippet matches the preview keyframes
+PASS  motion studio: snippet is a fixed safe template
+
+ALL LOGIC TESTS PASSED

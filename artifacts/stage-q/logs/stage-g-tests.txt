@@ -1,0 +1,84 @@
+PASS  lab: responds successfully — 200
+PASS  lab: route-specific title
+PASS  lab: description metadata
+PASS  lab: single H1
+PASS  lab: #motion-studio section exists
+PASS  lab: #algorithm-visualizer section exists
+PASS  lab: #knn-playground section exists
+PASS  lab: #terminal section exists
+PASS  lab: four working experiment links — 4
+PASS  lab: obsolete coming-soon panel removed
+PASS  lab: experiment previews are present
+PASS  motion studio: slider is keyboard-adjustable — 230
+PASS  motion studio: spring snippet follows current control
+PASS  motion studio: mode switch enables tween controls
+PASS  motion studio: selected easing appears in snippet
+PASS  motion studio: reset restores spring mode
+PASS  motion studio: reset restores defaults
+PASS  motion studio: reduced-motion preference keeps preview static
+PASS  motion studio: pause is disabled for reduced-motion users
+PASS  motion studio: pause state is announced
+PASS  motion studio: animation resumes
+PASS  motion studio: replay control is available
+PASS  visualizer: bars render — 28
+PASS  visualizer: play advances the run — 0 → 5
+PASS  visualizer: swaps are counted — 3
+PASS  visualizer: pause holds the step
+PASS  visualizer: step advances exactly once — 5 → 6
+PASS  visualizer: reset returns to zero — {"comparisons":0,"swaps":0}
+PASS  visualizer: algorithm switch re-queues steps — Ready — 242 steps queued for merge sort.
+PASS  visualizer: shuffle keeps the bar count
+PASS  knn: plot renders
+PASS  knn: cluster points render — 42
+PASS  knn: click classifies a query — k = 5, euclidean distance: class A wins 5 of 5 neighbours.
+PASS  knn: prediction panel updates
+PASS  knn: decision regions render — 630
+PASS  knn: k = 1 uses a single neighbour — k = 1, euclidean distance: class A wins 1 of 1 neighbours.
+PASS  knn: brush adds a class point — 44 → 45
+PASS  knn: clear mine removes only added points — 44
+PASS  knn: reset clears the query
+PASS  terminal: help lists commands
+PASS  terminal: projects answers with real data
+PASS  terminal: sudo is refused
+PASS  terminal: theme command switches appearance
+PASS  terminal: konami command triggers the Easter egg
+PASS  palette: search narrows the list — 17 → 2
+PASS  palette: results match the query — Lab/#lab, Lab/lab
+PASS  palette: hidden Easter egg appears for the magic word
+PASS  palette: Easter egg action fires
+PASS  palette: empty state for no matches
+PASS  easter egg: Konami code unlocks the toast
+PASS  404: unknown route returns 404 — 404
+PASS  404: honest playful copy
+PASS  home: responds successfully
+PASS  home: Lab section surfaces live experiments
+PASS  home: Lab section links to the Lab route
+PASS  nav: Lab points at the dedicated route
+PASS  footer: /#home still present
+PASS  footer: /#work still present
+PASS  footer: /#expertise still present
+PASS  footer: /#about still present
+PASS  footer: /#journey still present
+PASS  footer: /#lab still present
+PASS  footer: /#github still present
+PASS  footer: /#contact still present
+PASS  overflow: /lab · dark · 320px
+PASS  overflow: /lab · dark · 390px
+PASS  overflow: /lab · dark · 430px
+PASS  overflow: /lab · dark · 768px
+PASS  overflow: /lab · dark · 1024px
+PASS  overflow: /lab · dark · 1280px
+PASS  overflow: /lab · dark · 1440px
+PASS  overflow: /lab · dark · 1560px
+PASS  overflow: /lab · light · 320px
+PASS  overflow: /lab · light · 390px
+PASS  overflow: /lab · light · 430px
+PASS  overflow: /lab · light · 768px
+PASS  overflow: /lab · light · 1024px
+PASS  overflow: /lab · light · 1280px
+PASS  overflow: /lab · light · 1440px
+PASS  overflow: /lab · light · 1560px
+PASS  no uncaught browser page errors
+PASS  no unexpected console errors
+
+ALL STAGE G TESTS PASSED (82 checks)
