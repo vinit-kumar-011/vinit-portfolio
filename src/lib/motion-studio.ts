@@ -32,13 +32,13 @@ export type StudioTransition =
       damping: number;
       mass: number;
       repeat?: number;
-      repeatType?: "loop";
+      repeatType?: "reverse";
     }
   | {
       duration: number;
       ease: StudioEasing;
       repeat?: number;
-      repeatType?: "loop";
+      repeatType?: "reverse";
     };
 
 function clamp(value: number, min: number, max: number, fallback: number) {
@@ -69,7 +69,7 @@ export function createStudioTransition(
   settings: StudioSettings,
   loop = false,
 ): StudioTransition {
-  const repeat = loop ? { repeat: Infinity as number, repeatType: "loop" as const } : {};
+  const repeat = loop ? { repeat: Infinity as number, repeatType: "reverse" as const } : {};
   if (mode === "spring") {
     return {
       type: "spring",
@@ -104,8 +104,8 @@ export function buildMotionSnippet(mode: StudioMode, settings: StudioSettings): 
     "  return (",
     "    <motion.div",
     '      initial={{ y: 36, opacity: 0, rotate: -4, scale: 0.94 }}',
-    '      animate={{ y: [0, -18, 0], opacity: 1, rotate: [0, 4, 0], scale: 1 }}',
-    `      transition=${transitionSource(transition)}`,
+    '      animate={{ y: [0, -18], opacity: 1, rotate: [0, 4], scale: 1 }}',
+    `      transition={${transitionSource(transition)}}`,
     "    >",
     "      Review the suggestion against its source.",
     "    </motion.div>",

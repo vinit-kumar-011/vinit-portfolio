@@ -9,6 +9,7 @@
  */
 import { generateArray, sortAlgorithms, sortSteps } from "../src/lib/algorithms.ts";
 import { decisionRegions, generateClusters, knn } from "../src/lib/knn.ts";
+import ts from "typescript";
 import {
   buildMotionSnippet,
   clampStudioSettings,
@@ -76,13 +77,35 @@ const springTransition = createStudioTransition("spring", studioDefaults, true);
 const tweenTransition = createStudioTransition("tween", { ...studioDefaults, duration: 1.2, easing: "easeOut" }, true);
 check("motion studio: mode switch selects spring parameters", springTransition.type === "spring" && springTransition.stiffness === studioDefaults.stiffness);
 check("motion studio: mode switch selects tween duration and easing", !("type" in tweenTransition) && tweenTransition.duration === 1.2 && tweenTransition.ease === "easeOut");
-check("motion studio: looping transition is marked", springTransition.repeat === Infinity && springTransition.repeatType === "loop");
+check("motion studio: looping transition is marked", springTransition.repeat === Infinity && springTransition.repeatType === "reverse");
 const springSnippet = buildMotionSnippet("spring", { ...studioDefaults, stiffness: 310, damping: 17, mass: 1.4 });
 const tweenSnippet = buildMotionSnippet("tween", { ...studioDefaults, duration: 1.2, easing: "easeOut" });
 check("motion studio: generated spring snippet matches control settings", springSnippet.includes('stiffness: 310') && springSnippet.includes('damping: 17') && springSnippet.includes('mass: 1.4'));
 check("motion studio: generated tween snippet matches control settings", tweenSnippet.includes('duration: 1.2') && tweenSnippet.includes('ease: "easeOut"'));
-check("motion studio: snippet matches the preview keyframes", springSnippet.includes('animate={{ y: [0, -18, 0], opacity: 1, rotate: [0, 4, 0], scale: 1 }}'));
+check("motion studio: spring and tween transition use JSX expression braces", springSnippet.includes('transition={{ type: "spring"') && tweenSnippet.includes('transition={{ duration: 1.2'));
+check("motion studio: snippet matches the preview keyframes", springSnippet.includes('animate={{ y: [0, -18], opacity: 1, rotate: [0, 4], scale: 1 }}'));
 check("motion studio: snippet is a fixed safe template", springSnippet.includes('import { motion } from "motion/react";') && !springSnippet.includes("eval(") && !springSnippet.includes("new Function"));
+
+function tsxSyntaxDiagnostics(source) {
+  return ts.transpileModule(source, {
+    fileName: "Example.tsx",
+    reportDiagnostics: true,
+    compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext },
+  }).diagnostics.filter((diagnostic) => diagnostic.category === ts.DiagnosticCategory.Error);
+}
+
+for (const [mode, settings] of [
+  ["spring", studioDefaults],
+  ["spring", { ...studioDefaults, stiffness: 350, damping: 15, mass: 1.3 }],
+  ["tween", studioDefaults],
+  ["tween", { ...studioDefaults, duration: 1.4, easing: "easeOut" }],
+]) {
+  const snippet = buildMotionSnippet(mode, settings);
+  const diagnostics = tsxSyntaxDiagnostics(snippet);
+  check(`motion studio: ${mode} ${JSON.stringify(settings)} is valid TSX`, diagnostics.length === 0, diagnostics.map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, " ")).join("; "));
+  const originalBrokenOutput = snippet.replace(/^      transition=\{\{ (.*) \}\}$/m, "      transition={ $1 }");
+  check(`motion studio: original broken ${mode} output fails the TSX parser`, originalBrokenOutput !== snippet && tsxSyntaxDiagnostics(originalBrokenOutput).length > 0);
+}
 
 
 console.log(failures === 0 ? `\nALL LOGIC TESTS PASSED` : `\n${failures} FAILURES`);

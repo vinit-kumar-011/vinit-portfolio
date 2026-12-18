@@ -33,6 +33,7 @@ import { FloatingPanels } from "./FloatingPanels";
  */
 export function CinematicHero() {
   const heroRef = useRef<HTMLElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
   const parallax = usePointerParallax();
   const active = useHeroActivity(heroRef);
   const entranceStarted = useRef(false);
@@ -49,6 +50,35 @@ export function CinematicHero() {
     const visited = sessionStorage.getItem("vinit-entrance-played") === "1";
     runCinematicEntrance({ skip: visited || reduced });
     sessionStorage.setItem("vinit-entrance-played", "1");
+  }, []);
+
+  // Keep the phone illustration below the actual rendered copy block, including
+  // when text wraps at narrow widths or browser zoom. Desktop art placement is
+  // unaffected by this mobile-only measurement.
+  useEffect(() => {
+    const hero = heroRef.current;
+    const copy = copyRef.current;
+    if (!hero || !copy) return;
+
+    const measureCopy = () => {
+      if (window.innerWidth >= 1024) {
+        hero.style.removeProperty("--hero-copy-bottom");
+        return;
+      }
+      const heroTop = hero.getBoundingClientRect().top;
+      const copyBottom = copy.getBoundingClientRect().bottom - heroTop;
+      hero.style.setProperty("--hero-copy-bottom", `${Math.ceil(copyBottom)}px`);
+    };
+
+    measureCopy();
+    const observer = new ResizeObserver(measureCopy);
+    observer.observe(copy);
+    window.addEventListener("resize", measureCopy, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measureCopy);
+      hero.style.removeProperty("--hero-copy-bottom");
+    };
   }, []);
 
   // Phase 2-I: scroll-driven handoff to Selected Work (GSAP ScrollTrigger).
@@ -136,9 +166,11 @@ export function CinematicHero() {
 
         <div
           data-scroll-group="content"
-          className="pointer-events-none relative z-30 flex min-h-[100svh] flex-col px-[clamp(1.25rem,4.2vw,4.5rem)] pb-[clamp(1.15rem,2.6vh,2rem)] pt-[6.25rem] sm:pt-28 md:pt-32 lg:pt-[clamp(6.5rem,13vh,8.5rem)]"
+          className="pointer-events-none relative z-30 flex min-h-[100svh] flex-col px-[clamp(1.25rem,4.2vw,4.5rem)] pb-[clamp(1.15rem,2.6vh,2rem)] pt-[5.5rem] sm:pt-24 md:pt-28 lg:pt-[clamp(6.5rem,13vh,8.5rem)]"
         >
-          <HeroIntroduction />
+          <div ref={copyRef} data-hero-copy className="w-full max-w-[42rem]">
+            <HeroIntroduction />
+          </div>
           <div className="pointer-events-auto mt-8 w-full lg:mt-auto">
             <div className="w-full max-w-[38rem] lg:max-w-[41rem]">
               <HeroMetrics />
