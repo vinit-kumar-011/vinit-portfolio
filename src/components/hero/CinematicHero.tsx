@@ -52,47 +52,68 @@ export function CinematicHero() {
   }, []);
 
   // Phase 2-I: scroll-driven handoff to Selected Work (GSAP ScrollTrigger).
+  // The scroll plugin is not needed for the first viewport. Load it on the
+  // first meaningful scroll (or immediately for restored/anchor navigation)
+  // so its code and registration work do not compete with the hero's LCP.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let cancelled = false;
+    let started = false;
     let ctx: { revert: () => void } | undefined;
 
-    void (async () => {
-      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
-      const gsap = (await import("gsap")).default;
-      if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
+    const initialize = () => {
+      if (started || cancelled) return;
+      started = true;
+      void (async () => {
+        const [{ ScrollTrigger }, gsapModule] = await Promise.all([
+          import("gsap/ScrollTrigger"),
+          import("gsap"),
+        ]);
+        if (cancelled) return;
+        const gsap = gsapModule.default;
+        gsap.registerPlugin(ScrollTrigger);
 
-      ctx = gsap.context(() => {
-        gsap.to('[data-scroll-group="visuals"]', {
-          yPercent: -5,
-          scale: 1.035,
-          opacity: 0.6,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.5,
-          },
+        ctx = gsap.context(() => {
+          gsap.to('[data-scroll-group="visuals"]', {
+            yPercent: -5,
+            scale: 1.035,
+            opacity: 0.6,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.5,
+            },
+          });
+          gsap.to('[data-scroll-group="content"]', {
+            yPercent: -8,
+            opacity: 0.25,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.5,
+            },
+          });
         });
-        gsap.to('[data-scroll-group="content"]', {
-          yPercent: -8,
-          opacity: 0.25,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.5,
-          },
-        });
-      });
-    })();
+      })();
+    };
+
+    const onScroll = () => {
+      if (window.scrollY <= 24) return;
+      window.removeEventListener("scroll", onScroll);
+      initialize();
+    };
+
+    if (window.scrollY > 24) initialize();
+    else window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
       cancelled = true;
+      window.removeEventListener("scroll", onScroll);
       ctx?.revert();
     };
   }, []);

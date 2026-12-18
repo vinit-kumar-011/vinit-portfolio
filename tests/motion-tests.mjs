@@ -77,6 +77,22 @@ const browser = await chromium.launch();
   await ctx.close();
 }
 
+// On compact screens, the preloaded portal LCP layer must not be hidden until
+// after hydration; the remaining cinematic layers still enter normally.
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
+  const page = await ctx.newPage();
+  await page.goto(BASE, { waitUntil: "load" });
+  await page.waitForTimeout(800);
+  const portalState = await page.locator('[data-entrance="portal"]').evaluate((element) => ({
+    opacity: getComputedStyle(element).opacity,
+    imageLoaded: [...element.querySelectorAll("img")].every((image) => image.complete && image.naturalWidth > 0),
+  }));
+  check("mobile entrance: portal LCP layer stays immediately paintable", portalState.opacity === "1" && portalState.imageLoaded, JSON.stringify(portalState));
+  check("mobile entrance: headline and primary action remain usable", await page.getByRole("heading", { level: 1 }).isVisible() && await page.getByRole("link", { name: "Explore My Work" }).isVisible());
+  await ctx.close();
+}
+
 // ------------------------------------------------------ dialogs + keyboard
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
@@ -160,6 +176,22 @@ const browser = await chromium.launch();
   await page.waitForTimeout(500);
   const persisted = await page.evaluate(() => document.documentElement.classList.contains("light"));
   check("theme: preference persists across reload", persisted === after);
+  await ctx.close();
+}
+
+// ScrollTrigger is deferred from initial hydration, then restored on first scroll.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "no-preference" });
+  const page = await ctx.newPage();
+  await page.goto(BASE, { waitUntil: "load" });
+  const scriptsBeforeScroll = await page.evaluate(() => performance.getEntriesByType("resource").filter((entry) => entry.name.endsWith(".js")).length);
+  await page.evaluate(() => window.scrollTo(0, 180));
+  await page.waitForFunction(() => {
+    const visuals = document.querySelector('[data-scroll-group="visuals"]');
+    return visuals && Number.parseFloat(getComputedStyle(visuals).opacity) < 0.99;
+  }, null, { timeout: 5000 });
+  const scriptsAfterScroll = await page.evaluate(() => performance.getEntriesByType("resource").filter((entry) => entry.name.endsWith(".js")).length);
+  check("scroll handoff: lazy ScrollTrigger still animates after first scroll", scriptsAfterScroll > scriptsBeforeScroll);
   await ctx.close();
 }
 
