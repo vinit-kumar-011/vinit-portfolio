@@ -78,15 +78,19 @@ const goto = async (path) => {
   check("motion studio: reset restores defaults", (await studio.getByRole("slider", { name: "Stiffness" }).inputValue()) === "220" && (await studio.locator("pre code").textContent()).includes("stiffness: 220"));
   check("motion studio: reduced-motion preference keeps preview static", (await studio.textContent()).includes("Reduced motion preference is active; preview is static."));
   check("motion studio: pause is disabled for reduced-motion users", await studio.getByRole("button", { name: "Pause" }).isDisabled());
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  const pauseButton = studio.getByRole("button", { name: "Pause" });
+  const motionContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "no-preference" });
+  const motionPage = await motionContext.newPage();
+  await motionPage.goto(new URL("/lab", BASE).toString(), { waitUntil: "load" });
+  const motionPreview = motionPage.locator("#motion-studio");
+  await motionPreview.scrollIntoViewIfNeeded();
+  const pauseButton = motionPreview.getByRole("button", { name: "Pause" });
   await pauseButton.click();
-  check("motion studio: pause state is announced", await studio.getByRole("button", { name: "Resume" }).getAttribute("aria-pressed") === "true");
-  await studio.getByRole("button", { name: "Resume" }).click();
-  check("motion studio: animation resumes", await studio.getByRole("button", { name: "Pause" }).getAttribute("aria-pressed") === "false");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await studio.getByRole("button", { name: "Replay animation" }).click();
-  check("motion studio: replay control is available", await studio.getByRole("button", { name: "Replay animation" }).isEnabled());
+  check("motion studio: pause state is announced", await motionPreview.getByRole("button", { name: "Resume" }).getAttribute("aria-pressed") === "true");
+  await motionPreview.getByRole("button", { name: "Resume" }).click();
+  check("motion studio: animation resumes", await motionPreview.getByRole("button", { name: "Pause" }).getAttribute("aria-pressed") === "false");
+  await motionPreview.getByRole("button", { name: "Replay animation" }).click();
+  check("motion studio: replay control is available", await motionPreview.getByRole("button", { name: "Replay animation" }).isEnabled());
+  await motionContext.close();
 }
 
 // ------------------------------------------------------- Algorithm visualizer
@@ -277,7 +281,7 @@ const goto = async (path) => {
   const home = await goto("/");
   check("home: responds successfully", home?.status() === 200);
   const homeText = await page.locator("main").textContent();
-  check("home: Lab section surfaces live experiments", homeText.includes("Live in the Lab"));
+  check("home: Lab section surfaces live experiments", ["Motion Engineering Studio", "Algorithm Visualizer", "KNN Playground", "Developer Terminal"].every((title) => homeText.includes(title)));
   check("home: Lab section links to the Lab route", (await page.locator('#lab a[href^="/lab"]').count()) >= 1);
   check("nav: Lab points at the dedicated route", (await page.locator('header nav a[href="/lab"]').count()) === 1);
 

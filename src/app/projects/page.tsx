@@ -43,8 +43,8 @@ export default function ProjectsPage() {
 
         <ol className="mt-14 grid gap-6 md:grid-cols-2 xl:mt-20 xl:grid-cols-3">
           {featuredProjects.map((project, index) => (
-            <li key={project.id} className="h-full">
-              <article className="group editorial-card-strong flex h-full flex-col overflow-hidden p-3 transition-[border-color,transform] duration-300 hover:-translate-y-1">
+            <li key={project.id} className="h-full min-w-0">
+              <article className="group editorial-card-strong flex h-full min-w-0 flex-col overflow-hidden p-3 transition-[border-color,transform] duration-300 hover:-translate-y-1">
 
                 <ProjectArtwork projectId={project.id} compact />
                 <div className="flex flex-1 flex-col px-3 pb-3 pt-5">

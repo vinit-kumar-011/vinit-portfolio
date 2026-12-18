@@ -139,13 +139,16 @@ const browser = await chromium.launch();
   await page.waitForTimeout(150);
   check("direct selection: BriefReady to front", (await frontLabel())?.includes("BriefReady") ?? false);
 
-  // Keyboard arrows on the focused stack
+  // Keyboard arrows follow the current circular order, including after direct selection.
   await stack.focus();
   await page.keyboard.press("ArrowRight");
-  await page.waitForTimeout(150);
-  check("keyboard: ArrowRight advances to SHRAMIK", (await frontLabel())?.includes("SHRAMIK") ?? false);
+  await page.waitForFunction(() => {
+    const front = document.querySelector('#work [data-project-id][aria-pressed="true"]');
+    return front && front.getAttribute("data-project-name") !== "BriefReady";
+  }, null, { timeout: 2500 });
+  check("keyboard: ArrowRight advances the focused stack", !(await frontLabel())?.includes("BriefReady"), String(await frontLabel()));
   await page.keyboard.press("ArrowLeft");
-  await page.waitForTimeout(150);
+  await page.waitForFunction(() => document.querySelector('#work [data-project-id="briefready"]')?.getAttribute("aria-pressed") === "true", null, { timeout: 2500 });
   check("keyboard: ArrowLeft returns to BriefReady", (await frontLabel())?.includes("BriefReady") ?? false);
 
   // Swipe (drag) advances the stack
@@ -156,8 +159,11 @@ const browser = await chromium.launch();
     await page.mouse.move(box.x + box.width * 0.6 - i * 12, box.y + box.height * 0.5);
   }
   await page.mouse.up();
-  await page.waitForTimeout(250);
-  check("swipe: drag left advances to SHRAMIK", (await frontLabel())?.includes("SHRAMIK") ?? false, String(await frontLabel()));
+  await page.waitForFunction(() => {
+    const front = document.querySelector('#work [data-project-id][aria-pressed="true"]');
+    return front && front.getAttribute("data-project-name") !== "BriefReady";
+  }, null, { timeout: 2500 });
+  check("swipe: drag left advances the stack", !(await frontLabel())?.includes("BriefReady"), String(await frontLabel()));
 
   // Direct selection remains available regardless of the carousel position.
   await page.locator('#work button[data-project-selection="polarlog"]').click();
@@ -187,7 +193,7 @@ const browser = await chromium.launch();
   await page.goto(BASE, { waitUntil: "load" });
   await page.waitForTimeout(600);
 
-  await page.getByRole("button", { name: "Open BriefReady project preview" }).click();
+  await page.locator('[data-entrance="panel"] button').nth(1).click();
   await page.waitForSelector('[role="dialog"][aria-labelledby]', { timeout: 2500 });
   let dialog = page.locator('[role="dialog"][aria-labelledby]');
   let text = await dialog.textContent();
@@ -205,27 +211,28 @@ const browser = await chromium.launch();
   await page.locator('[role="dialog"][aria-labelledby]').first().waitFor({ state: "detached", timeout: 2500 });
 
   await page.locator("#work").scrollIntoViewIfNeeded();
-  await page.locator('#work button[aria-label*="Open SHRAMIK project preview"]').first().click();
+  const shramikCard = page.locator('#work [data-project-id="shramik"]');
+  await shramikCard.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector('#work [data-project-id="shramik"]')?.getAttribute("aria-pressed") === "true", { timeout: 2500 });
+  await page.locator('#work button[aria-label="Open SHRAMIK project preview"]').click();
   await page.waitForSelector('[role="dialog"][aria-labelledby]', { timeout: 2500 });
   dialog = page.locator('[role="dialog"][aria-labelledby]');
   text = await dialog.textContent();
   check("work dialog: opens (SHRAMIK)", text.includes("SHRAMIK"));
   check("dialog: SHRAMIK name uppercase", text.includes("SHRAMIK"));
-  check("dialog: SHRAMIK conservative attribution", text.includes("Repository owner"));
-  check("dialog: SHRAMIK WIP maturity preserved", text.includes("Work in progress"));
+  check("dialog: SHRAMIK role attribution stays scoped", text.includes("API contracts and FastAPI request tracing"));
+  check("dialog: SHRAMIK maturity limits stay visible", text.includes("API foundation · work in progress") && text.includes("not a complete dashboard API"));
   await page.keyboard.press("Escape");
   await page.locator('[role="dialog"][aria-labelledby]').first().waitFor({ state: "detached", timeout: 2500 });
 
-  // Journey preview action opens a dialog too
+  // Journey milestone links lead to the full case study.
   await page.locator("#journey").scrollIntoViewIfNeeded();
-  await page.waitForTimeout(200);
-  const journeyBtn = page.locator('#journey button[aria-label*="project preview"]').first();
-  check("journey: preview action exists", (await journeyBtn.count()) > 0);
-  await journeyBtn.click();
-  await page.waitForSelector('[role="dialog"][aria-labelledby]', { timeout: 2500 });
-  check("journey: preview action opens dialog", await page.locator('[role="dialog"][aria-labelledby]').isVisible());
-  await page.keyboard.press("Escape");
-  await page.locator('[role="dialog"][aria-labelledby]').first().waitFor({ state: "detached", timeout: 2500 });
+  const journeyLink = page.locator('#journey a[href^="/projects/"]').first();
+  check("journey: project details link exists", (await journeyLink.count()) === 1);
+  await journeyLink.click();
+  await page.waitForURL(/\/projects\//, { timeout: 2500 });
+  check("journey: project details opens a case study", page.url().includes("/projects/"));
 
   await ctx.close();
 }
@@ -270,7 +277,7 @@ const browser = await chromium.launch();
   await page.keyboard.press("Control+k");
   await page.waitForSelector('[role="dialog"][aria-label="Command palette"]', { timeout: 2500 });
   const paletteText = await page.locator('[role="dialog"][aria-label="Command palette"]').textContent();
-  check("palette: Expertise entry present", paletteText.includes("Expertise"));
+  check("palette: Skills section entry present", paletteText.includes("Skills"));
   check("palette: GitHub entry present", paletteText.includes("GitHub"));
   await page.keyboard.press("Escape");
 
@@ -330,12 +337,17 @@ const browser = await chromium.launch();
 
   // Expanded project details (progressive disclosure) exposes verified facts
   await page.locator("#work").scrollIntoViewIfNeeded();
-  const detailsBtn = page.locator('#work button[aria-expanded][aria-label=""], #work button:has-text("Project details")').first();
+  const shramikCard = page.locator('#work [data-project-id="shramik"]');
+  await shramikCard.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector('#work [data-project-id="shramik"]')?.getAttribute("aria-pressed") === "true", { timeout: 2500 });
+  const detailsBtn = page.locator('#work button:has-text("Maturity details")');
   await detailsBtn.click();
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(450);
   const workText = await page.locator("#work").textContent();
-  check("work details: SHRAMIK contribution shown", workText.includes("Repository owner"));
-  check("work details: stack chips shown", workText.includes("FastAPI") && workText.includes("Supabase"));
+  check("work details: SHRAMIK contribution shown", workText.includes("Defined REST contracts") && workText.includes("FastAPI request tracing"));
+  check("work details: stack chips shown", workText.includes("FastAPI") && workText.includes("pytest"));
+  check("work details: bounded maturity qualification shown", workText.includes("not a complete dashboard API"));
 
   check("honesty sweep: no console errors", errors.length === 0, errors[0] ?? "");
   await ctx.close();

@@ -38,12 +38,15 @@ const browser = await chromium.launch();
   // First visit plays the entrance: wait for hydration (flag set by the
   // entrance effect), then the headline mask-inners must carry gsap transforms.
   await page.waitForFunction(() => sessionStorage.getItem("vinit-entrance-played") === "1", { timeout: 8000 });
-  const playing = await page.evaluate(() => {
-    const inner = document.querySelector('[data-entrance="headline-line"]');
-    if (!inner) return "no-el";
-    return getComputedStyle(inner).transform;
-  });
-  check("entrance: choreography initialised (gsap applied)", playing !== "none" && playing !== "no-el", String(playing).slice(0, 60));
+  await page.waitForFunction(() => {
+    const subject = document.querySelector('[data-entrance="subject"]');
+    return subject && Number.parseFloat(getComputedStyle(subject).opacity) < 0.95;
+  }, { timeout: 2000 });
+  const playing = await page.locator('[data-entrance="subject"]').evaluate((el) => ({
+    opacity: getComputedStyle(el).opacity,
+    transform: getComputedStyle(el).transform,
+  }));
+  check("entrance: decorative subject enters with GSAP motion", Number(playing.opacity) < 0.95 && playing.transform !== "none", JSON.stringify(playing));
 
   // Settles fully visible before ~2.3s.
   await page.waitForTimeout(2400);
@@ -84,7 +87,7 @@ const browser = await chromium.launch();
   await page.waitForTimeout(600);
 
   // Hover affordance on an interactive panel (poll to full reveal).
-  const briefBtn = page.getByRole("button", { name: "Open BriefReady project preview" });
+  const briefBtn = page.locator('[data-entrance="panel"] button').nth(1);
   await briefBtn.hover();
   let chipOpacity = -1;
   for (let i = 0; i < 25; i += 1) {
@@ -198,17 +201,15 @@ const browser = await chromium.launch();
   const broken = navAudit.filter((n) => !n.valid);
   check("nav: every hash link has a real target", broken.length === 0, broken.map((b) => b.href).join(","));
 
-  const disabled = await page.evaluate(() => document.querySelectorAll('[aria-disabled="true"]').length);
-  check("nav: unavailable sections render as disabled labels", disabled >= 2, `count=${disabled}`);
+  const disabled = await page.evaluate(() => document.querySelectorAll('header nav [aria-disabled="true"]').length);
+  check("nav: no unavailable placeholder links are exposed", disabled === 0, `count=${disabled}`);
 
-  // Stage E: compact desktop nav shows the six primary links only —
-  // Expertise/GitHub live in the palette + footer, Writing is omitted.
   const desktopLabels = await page.evaluate(() =>
     [...document.querySelectorAll("header nav ul a")].map((a) => a.textContent?.trim()),
   );
-  const expected = ["Home", "Work", "Projects", "About", "Journey", "Lab", "Contact"];
+  const expected = ["Home", "Projects", "Lab", "About", "Contact"];
   check(
-    "nav: compact desktop nav includes dedicated pages and homepage anchors",
+    "nav: compact desktop nav links primary routes",
     JSON.stringify(desktopLabels) === JSON.stringify(expected),
     JSON.stringify(desktopLabels),
   );
@@ -222,7 +223,7 @@ const browser = await chromium.launch();
   const frontLabel = await page
     .locator('#work [role="group"][aria-roledescription="carousel"] [role="button"][aria-pressed="true"]')
     .getAttribute("data-project-name");
-  check("work: default front card is SHRAMIK", frontLabel?.includes("SHRAMIK") ?? false, String(frontLabel));
+  check("work: default front card is BriefReady", frontLabel?.includes("BriefReady") ?? false, String(frontLabel));
 
   // Scroll-driven handoff target reached via Scroll indicator.
   await page.locator('a[href*="#work"]').first().click();

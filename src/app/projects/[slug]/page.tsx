@@ -318,7 +318,7 @@ export default async function ProjectCaseStudyPage({
                 ))}
               </ul>
             </div>
-            <aside className="editorial-card-strong flex flex-col justify-between gap-6 p-6 sm:p-8">
+            <div className="editorial-card-strong flex flex-col justify-between gap-6 p-6 sm:p-8">
               <div>
                 <p className="eyebrow">DISCUSS THE WORK</p>
                 <p className="mt-3 text-sm leading-relaxed text-ink-soft">Questions about my role, implementation choices or project constraints are welcome.</p>
@@ -328,7 +328,7 @@ export default async function ProjectCaseStudyPage({
                   Contact Vinit <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
-            </aside>
+            </div>
           </div>
         </section>
 
