@@ -109,6 +109,38 @@ export function CommandPalette({
       },
     }));
 
+  const resumeEntries: PaletteEntry[] = [
+    {
+      id: "resume-view",
+      label: "View résumé",
+      hint: personal.resumeUrl,
+      group: "Pages",
+      keywords: "resume résumé CV curriculum vitae recruiter HTML",
+      icon: sectionIcon(),
+      run: () => {
+        onClose();
+        router.push(personal.resumeUrl);
+      },
+    },
+    {
+      id: "resume-download",
+      label: "Download résumé (PDF)",
+      hint: "PDF download",
+      group: "Pages",
+      keywords: "resume résumé CV curriculum vitae PDF download",
+      icon: sectionIcon(),
+      run: () => {
+        const link = document.createElement("a");
+        link.href = personal.resumePdfUrl;
+        link.download = "Vinit_Kumar_Resume.pdf";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        onClose();
+      },
+    },
+  ];
+
   const actionEntries: PaletteEntry[] = [
     {
       id: "theme-dark",
@@ -148,7 +180,7 @@ export function CommandPalette({
     },
   ];
 
-  const allEntries = [...sectionEntries, ...pageEntries, ...actionEntries];
+  const allEntries = [...sectionEntries, ...pageEntries, ...resumeEntries, ...actionEntries];
 
   const visibleEntries = allEntries
     .map((entry) => ({ entry, rank: rank(entry, query) }))

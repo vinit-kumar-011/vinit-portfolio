@@ -66,8 +66,8 @@ const sectionLinksWork = async () => {
 // Evidence-backed case studies, their distinct claims, metadata and tabs.
 const caseExpectations = {
   shramik: ["SHRAMIK", "React", "TypeScript", "Vite", "feature branch", "unavailable"],
-  briefready: ["BriefReady", "40 PASS / 0 FAIL / 0 SKIP backend gates", "integrated browser", "full production acceptance", "Release candidate"],
-  polarlog: ["PolarLog", "Active prototype", "IndexedDB", "queued", "not runtime- or deployment-verified"],
+  briefready: ["BriefReady", "40 passing checks are team backend results", "integrated browser", "full production acceptance remain unverified", "Release candidate"],
+  polarlog: ["PolarLog", "Active prototype", "IndexedDB", "Queued changes", "No production deployment, live service integration or field reliability claim is made"],
 };
 for (const [slug, expectedCopy] of Object.entries(caseExpectations)) {
   const response = await goto(`/projects/${slug}`);
@@ -108,7 +108,7 @@ for (const [slug, expectedCopy] of Object.entries(caseExpectations)) {
   const aboutText = await page.locator("main").textContent();
   check("about page responds successfully", aboutResponse?.status() === 200);
   check("about page identifies confirmed education and location",
-    aboutText.includes("B.Tech Computer Science and Engineering undergraduate") && aboutText.includes("Bhubaneswar, Odisha, India"));
+    aboutText.includes("B.Tech in Computer Science and Engineering") && aboutText.includes("Bhubaneswar, Odisha, India"));
   check("about page links to projects and contact",
     (await page.locator('main a[href="/projects"]').count()) >= 1 && (await page.locator('main a[href="/contact"]').count()) >= 1);
 

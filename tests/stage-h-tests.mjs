@@ -23,6 +23,7 @@ const routes = [
   { path: "/about", h1: /Curious|Technical/i },
   { path: "/contact", h1: /conversation|Contact/i },
   { path: "/lab", h1: /Lab|Engineering/i },
+  { path: "/resume", h1: /Vinit Kumar/i },
 ];
 
 const results = [];
@@ -46,11 +47,11 @@ const page = await context.newPage();
     robots.replace(/\n+/g, " | "));
 
   const sitemap = await (await page.request.get(new URL("/sitemap.xml", BASE).toString())).text();
-  const required = ["/projects/shramik", "/projects/briefready", "/projects/polarlog", "/about", "/contact", "/lab"];
+  const required = ["/projects/shramik", "/projects/briefready", "/projects/polarlog", "/about", "/contact", "/lab", "/resume"];
   check("sitemap lists every indexable route", required.every((path) => sitemap.includes(`${EXPECTED_ORIGIN}${path}`)),
     required.filter((path) => !sitemap.includes(`${EXPECTED_ORIGIN}${path}`)).join(", "));
   check("sitemap stays on the canonical host", !sitemap.includes(ORIGIN) || ORIGIN === EXPECTED_ORIGIN);
-  check("placeholder résumé is excluded from the sitemap", !sitemap.includes(`${EXPECTED_ORIGIN}/resume`));
+  check("HTML résumé appears exactly once in the sitemap", sitemap.split(`${EXPECTED_ORIGIN}/resume`).length - 1 === 1);
 }
 
 // Per-route metadata, headings, structured data and security headers.
@@ -165,13 +166,15 @@ for (const [path, expected] of [
     entrySizes.join(", "));
 }
 
-// Résumé placeholder is honest and not indexed.
+// Recruiter résumé is indexable HTML; the raw PDF is separately noindexed.
 {
   await page.goto(new URL("/resume", BASE).toString(), { waitUntil: "load" });
   const robots = await page.locator('meta[name="robots"]').getAttribute("content").catch(() => null);
   const body = await page.locator("main").textContent();
-  check("résumé placeholder is noindex", robots?.includes("noindex") === true, robots ?? "missing");
-  check("résumé placeholder says the document is not supplied", /not yet been supplied|will live here/i.test(body ?? ""));
+  check("HTML résumé is indexable", robots?.includes("noindex") === false, robots ?? "missing");
+  check("HTML résumé contains the recruiter overview", /Vinit Kumar/.test(body ?? "") && /9\.48/.test(body ?? ""));
+  const pdf = await page.request.get(new URL("/Vinit_Kumar_Resume.pdf", BASE).toString());
+  check("raw PDF has a noindex response header", /noindex/.test(pdf.headers()["x-robots-tag"] ?? ""));
 }
 
 // KNN label correction.

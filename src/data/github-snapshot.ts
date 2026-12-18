@@ -6,6 +6,7 @@
  * snapshot in the UI — they are never presented as live statistics.
  */
 import type { GitHubActivity } from "@/lib/github";
+import { verifiedPullRequestHighlights } from "@/data/pull-request-highlights";
 
 export const githubSnapshot: Omit<GitHubActivity, "syncedAt"> = {
   repos: [
@@ -60,55 +61,7 @@ export const githubSnapshot: Omit<GitHubActivity, "syncedAt"> = {
     publicRepos: 9,
   },
   totalPublicRepos: 9,
-  events: [
-    {
-      id: "30411640649",
-      type: "PushEvent",
-      summary: "Pushed to BriefReady",
-      repoName: "vinit-kumar-011/BriefReady",
-      repoUrl: "https://github.com/vinit-kumar-011/BriefReady",
-      createdAt: "2026-12-15T17:32:40Z",
-    },
-    {
-      id: "23790451832",
-      type: "PullRequestEvent",
-      summary: "Opened pull request #2 in vinit-portfolio",
-      repoName: "vinit-kumar-011/vinit-portfolio",
-      repoUrl: "https://github.com/vinit-kumar-011/vinit-portfolio",
-      createdAt: "2026-12-17T06:02:55Z",
-    },
-    {
-      id: "23782248452",
-      type: "PullRequestEvent",
-      summary: "Merged pull request #1 in vinit-portfolio",
-      repoName: "vinit-kumar-011/vinit-portfolio",
-      repoUrl: "https://github.com/vinit-kumar-011/vinit-portfolio",
-      createdAt: "2026-12-17T04:21:20Z",
-    },
-    {
-      id: "23781944323",
-      type: "PullRequestEvent",
-      summary: "Opened pull request #1 in vinit-portfolio",
-      repoName: "vinit-kumar-011/vinit-portfolio",
-      repoUrl: "https://github.com/vinit-kumar-011/vinit-portfolio",
-      createdAt: "2026-12-17T04:17:39Z",
-    },
-    {
-      id: "30386225774",
-      type: "PushEvent",
-      summary: "Pushed to BriefReady",
-      repoName: "vinit-kumar-011/BriefReady",
-      repoUrl: "https://github.com/vinit-kumar-011/BriefReady",
-      createdAt: "2026-12-15T14:57:44Z",
-    },
-    {
-      id: "30384499815",
-      type: "CreateEvent",
-      summary: "Created a branch in BriefReady",
-      repoName: "vinit-kumar-011/BriefReady",
-      repoUrl: "https://github.com/vinit-kumar-011/BriefReady",
-      createdAt: "2026-12-15T14:46:53Z",
-    },
-  ],
+  pullRequests: verifiedPullRequestHighlights,
+  pullRequestSource: "verified",
   source: "snapshot",
 };

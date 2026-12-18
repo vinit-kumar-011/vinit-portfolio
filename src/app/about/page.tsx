@@ -5,12 +5,14 @@ import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 import { ProfilePageJsonLd } from "@/components/StructuredData";
 import { personal } from "@/config/personal";
 import { extendedSkills } from "@/data/skills";
+import { resumeProfile } from "@/data/resume";
+import { milestones } from "@/data/milestones";
 import { siteUrl } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Learn about Vinit Kumar, a B.Tech Computer Science and Engineering undergraduate interested in full-stack development, AI/ML and thoughtful product work.",
+    "Meet Vinit Kumar, a frontend-focused software developer interested in applied AI, accessible interfaces and clear, evidence-backed product decisions.",
   ...(siteUrl ? { alternates: { canonical: "/about" } } : {}),
   openGraph: {
     title: "About · Vinit Kumar",
@@ -46,7 +48,7 @@ export default function AboutPage() {
                   <BookOpen className="h-4 w-4 text-flame" aria-hidden="true" />
                   <span>Education</span>
                 </dt>
-                <dd className="col-start-2 mt-1 text-sm leading-relaxed text-ink-soft">{personal.education}</dd>
+                <dd className="col-start-2 mt-1 text-sm leading-relaxed text-ink-soft">{resumeProfile.education.institution}<br />{resumeProfile.education.degree}<br />Expected {resumeProfile.education.expectedGraduation}</dd>
               </div>
               <div className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-3">
                 <dt className="col-span-2 grid grid-cols-[1rem_minmax(0,1fr)] gap-x-3 text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-ink-muted">
@@ -66,15 +68,15 @@ export default function AboutPage() {
           </div>
           <div className="grid gap-7 sm:grid-cols-2">
             <article className="editorial-card p-5 sm:p-6">
-              <p className="font-mono text-[0.625rem] uppercase tracking-[0.17em] text-flame">01 / Learning</p>
-              <p className="mt-4 text-[0.9375rem] leading-[1.8] text-ink-soft">{about.philosophy}</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-[0.17em] text-flame">01 / Engineering decision</p>
+              <p className="mt-4 text-[0.9375rem] leading-[1.8] text-ink-soft">{about.engineeringDecision}</p>
             </article>
             <article className="editorial-card p-5 sm:p-6">
-              <p className="font-mono text-[0.625rem] uppercase tracking-[0.17em] text-flame">02 / Product craft</p>
-              <p className="mt-4 text-[0.9375rem] leading-[1.8] text-ink-soft">{about.productMindset}</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-[0.17em] text-flame">02 / Team leadership</p>
+              <p className="mt-4 text-[0.9375rem] leading-[1.8] text-ink-soft">{about.leadershipLesson}</p>
             </article>
             <article className="editorial-card p-5 sm:p-6">
-              <p className="font-mono text-[0.625rem] uppercase tracking-[0.17em] text-flame">03 / Direction</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-[0.17em] text-flame">03 / Currently learning</p>
               <p className="mt-4 text-[0.9375rem] leading-[1.8] text-ink-soft">{about.learningDirection}</p>
             </article>
             <article className="editorial-card p-5 sm:p-6">
@@ -101,6 +103,32 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section id="journey" className="mt-16 scroll-mt-24 border-t pt-10 lg:mt-20" style={{ borderColor: "var(--divider)" }} aria-labelledby="about-journey-title">
+          <div className="grid gap-6 md:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] md:items-end">
+            <div>
+              <p className="eyebrow">PROJECT JOURNEY</p>
+              <h2 id="about-journey-title" className="mt-3 text-[clamp(1.7rem,4vw,2.55rem)] font-semibold leading-tight tracking-[-0.04em] text-ink">The longer version.</h2>
+            </div>
+            <p className="text-sm leading-[1.8] text-ink-soft">Selected work in date order, with my stated role and direct public source links.</p>
+          </div>
+          <ol className="mt-8 space-y-4">
+            {milestones.map((milestone) => (
+              <li key={milestone.id} className="editorial-card-strong grid gap-4 p-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:p-6">
+                <time className="font-mono text-[0.6875rem] uppercase tracking-[0.15em] text-flame">{milestone.date}</time>
+                <div>
+                  <h3 className="text-base font-semibold text-ink">{milestone.title}</h3>
+                  <p className="mt-1 text-xs font-semibold text-ink-muted">{milestone.responsibility}</p>
+                  <p className="mt-3 text-sm leading-[1.8] text-ink-soft">{milestone.fullDescription}</p>
+                  <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+                    <Link href={milestone.projectPath} className="inline-flex min-h-10 items-center gap-1.5 text-flame hover:underline">Case study <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
+                    <a href={milestone.repoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 text-ink-soft hover:text-flame">Source on GitHub <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></a>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section className="mt-16 grid gap-8 border-t pt-10 lg:mt-20 lg:grid-cols-[minmax(12rem,0.62fr)_minmax(0,1.38fr)] lg:gap-16" style={{ borderColor: "var(--divider)" }} aria-labelledby="about-tools-title">

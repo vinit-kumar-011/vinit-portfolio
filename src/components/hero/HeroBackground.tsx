@@ -31,8 +31,8 @@ export function HeroBackground() {
             src={isLight ? "/assets/hero/landscape-light.webp" : "/assets/hero/landscape-dark.webp"}
             alt=""
             fill
-            preload
-            fetchPriority="high"
+            loading="eager"
+            fetchPriority="low"
             sizes="100vw"
             className="scale-[1.04] object-cover object-[center_46%]"
           />

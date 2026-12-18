@@ -18,7 +18,7 @@ export function SectionContainer({
   divider?: boolean;
 }) {
   return (
-    <section id={id} className={`relative ${className}`}>
+    <section id={id} className={`relative scroll-mt-24 ${className}`}>
       {divider && (
         <div
           className="section-divider-glow pointer-events-none absolute inset-x-0 top-0 h-24"

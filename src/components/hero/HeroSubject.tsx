@@ -21,7 +21,7 @@ export function HeroSubject() {
 
   return (
     <div
-      className="pointer-events-none absolute z-[4] left-[31%] top-[16svh] w-[54vw] sm:left-[30%] sm:top-[14svh] sm:w-[56vw] md:w-[44vw] lg:left-[44.5%] lg:top-auto lg:bottom-[7%] lg:w-[clamp(310px,35vw,580px)]"
+      className="hero-subject pointer-events-none absolute z-[4] left-[31%] top-[16svh] w-[54vw] sm:left-[30%] sm:top-[14svh] sm:w-[56vw] md:w-[44vw] lg:left-[44.5%] lg:top-auto lg:bottom-[7%] lg:w-[clamp(310px,35vw,580px)]"
       aria-hidden="true"
     >
       <div data-entrance="subject">
@@ -42,7 +42,7 @@ export function HeroSubject() {
               width={832}
               height={684}
               loading="eager"
-              fetchPriority="high"
+              fetchPriority="low"
               sizes="(min-width: 1024px) 35vw, 58vw"
               className="relative h-auto w-full"
               style={{

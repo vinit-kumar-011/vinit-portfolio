@@ -1,0 +1,528 @@
+{
+  "route": "http://127.0.0.1:3100/",
+  "browser": "158.0.8127.0",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 3
+  },
+  "throttling": {
+    "latencyMs": 150,
+    "downloadMbps": 1.6,
+    "uploadMbps": 0.75,
+    "cpuSlowdown": 4
+  },
+  "settleMs": 5000,
+  "maxMs": 4000,
+  "lcpMs": 1164,
+  "lcpElement": "img.object-contain",
+  "lcpImageUrl": "http://127.0.0.1:3100/_next/image?url=%2Fassets%2Fhero%2Fportal-ring.webp&w=768&q=75",
+  "lcpPhasesMs": {
+    "timeToFirstByte": 151.60000000009313,
+    "resourceLoadDelay": 166.10000000009313,
+    "resourceLoadDuration": 493.1999999997206,
+    "elementRenderDelay": 353.10000000009313
+  },
+  "initialJavaScriptBytes": 280544,
+  "initialImageBytes": 86502,
+  "heroImageBytes": 86502,
+  "lcpCandidates": [
+    {
+      "startTime": 1164,
+      "size": 187669,
+      "url": "http://127.0.0.1:3100/_next/image?url=%2Fassets%2Fhero%2Fportal-ring.webp&w=768&q=75",
+      "tagName": "IMG",
+      "className": "object-contain",
+      "id": "",
+      "selector": "img.object-contain"
+    }
+  ],
+  "resources": [
+    {
+      "name": "http://127.0.0.1:3100/_next/static/media/GeistMono_Variable.p.23cu1et_81sfl.woff2",
+      "initiatorType": "link",
+      "transferSize": 71496,
+      "encodedBodySize": 71196,
+      "decodedBodySize": 71196,
+      "duration": 1826,
+      "startTime": 187,
+      "responseEnd": 2012
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/media/Geist_Variable-s.p.268jyhz2b6sa1.woff2",
+      "initiatorType": "link",
+      "transferSize": 70064,
+      "encodedBodySize": 69764,
+      "decodedBodySize": 69764,
+      "duration": 1818,
+      "startTime": 188,
+      "responseEnd": 2006
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/media/InstrumentSerif_Italic-s.p.1bk2-9tco4m7m.woff2",
+      "initiatorType": "link",
+      "transferSize": 22428,
+      "encodedBodySize": 22128,
+      "decodedBodySize": 22128,
+      "duration": 738,
+      "startTime": 188,
+      "responseEnd": 926
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/media/InstrumentSerif_Regular-s.p.3_vslfxq_--4i.woff2",
+      "initiatorType": "link",
+      "transferSize": 21332,
+      "encodedBodySize": 21032,
+      "decodedBodySize": 21032,
+      "duration": 716,
+      "startTime": 188,
+      "responseEnd": 904
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/2af73dlvojrk-.css",
+      "initiatorType": "link",
+      "transferSize": 15508,
+      "encodedBodySize": 15208,
+      "decodedBodySize": 76383,
+      "duration": 594,
+      "startTime": 188,
+      "responseEnd": 783
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/image?url=%2Fassets%2Fhero%2Fportal-ring.webp&w=768&q=75",
+      "initiatorType": "link",
+      "transferSize": 10746,
+      "encodedBodySize": 10446,
+      "decodedBodySize": 10446,
+      "duration": 623,
+      "startTime": 188,
+      "responseEnd": 811
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/0d5-zwjgwmyyy.js",
+      "initiatorType": "link",
+      "transferSize": 4041,
+      "encodedBodySize": 3741,
+      "decodedBodySize": 13459,
+      "duration": 844,
+      "startTime": 189,
+      "responseEnd": 1033
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/2m7z1zbibcxn9.js",
+      "initiatorType": "script",
+      "transferSize": 7463,
+      "encodedBodySize": 7163,
+      "decodedBodySize": 26131,
+      "duration": 944,
+      "startTime": 189,
+      "responseEnd": 1132
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/turbopack-27u243h3tbor7.js",
+      "initiatorType": "script",
+      "transferSize": 4911,
+      "encodedBodySize": 4611,
+      "decodedBodySize": 11776,
+      "duration": 1145,
+      "startTime": 189,
+      "responseEnd": 1333
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/1wob25t6ss4ek.js",
+      "initiatorType": "script",
+      "transferSize": 46573,
+      "encodedBodySize": 46273,
+      "decodedBodySize": 165619,
+      "duration": 1931,
+      "startTime": 189,
+      "responseEnd": 2120
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/1kh4iistgevf_.js",
+      "initiatorType": "script",
+      "transferSize": 72490,
+      "encodedBodySize": 72190,
+      "decodedBodySize": 229321,
+      "duration": 2546,
+      "startTime": 189,
+      "responseEnd": 2735
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/2rxk87-bowcz6.js",
+      "initiatorType": "script",
+      "transferSize": 5171,
+      "encodedBodySize": 4871,
+      "decodedBodySize": 13311,
+      "duration": 1244,
+      "startTime": 189,
+      "responseEnd": 1433
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/3kd0gwfm-w7nu.js",
+      "initiatorType": "script",
+      "transferSize": 3814,
+      "encodedBodySize": 3514,
+      "decodedBodySize": 13756,
+      "duration": 1523,
+      "startTime": 189,
+      "responseEnd": 1712
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/1zxd9-pkyupzt.js",
+      "initiatorType": "script",
+      "transferSize": 16641,
+      "encodedBodySize": 16341,
+      "decodedBodySize": 40418,
+      "duration": 1753,
+      "startTime": 189,
+      "responseEnd": 1942
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/32blfjmtynnis.js",
+      "initiatorType": "script",
+      "transferSize": 6045,
+      "encodedBodySize": 5745,
+      "decodedBodySize": 17916,
+      "duration": 1853,
+      "startTime": 189,
+      "responseEnd": 2041
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/1o7zrpr79zn93.js",
+      "initiatorType": "script",
+      "transferSize": 16705,
+      "encodedBodySize": 16405,
+      "decodedBodySize": 43615,
+      "duration": 2260,
+      "startTime": 189,
+      "responseEnd": 2448
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/170w8f0004h5v.js",
+      "initiatorType": "script",
+      "transferSize": 27981,
+      "encodedBodySize": 27681,
+      "decodedBodySize": 71103,
+      "duration": 2654,
+      "startTime": 196,
+      "responseEnd": 2849
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/21x-16f3-kp4z.js",
+      "initiatorType": "script",
+      "transferSize": 21415,
+      "encodedBodySize": 21115,
+      "decodedBodySize": 70911,
+      "duration": 2532,
+      "startTime": 196,
+      "responseEnd": 2727
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/2x4hiydpbdqsx.js",
+      "initiatorType": "script",
+      "transferSize": 22039,
+      "encodedBodySize": 21739,
+      "decodedBodySize": 54032,
+      "duration": 2604,
+      "startTime": 196,
+      "responseEnd": 2800
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/image?url=%2Fassets%2Fhero%2Flandscape-dark.webp&w=1280&q=75",
+      "initiatorType": "img",
+      "transferSize": 54415,
+      "encodedBodySize": 54115,
+      "decodedBodySize": 54115,
+      "duration": 2868,
+      "startTime": 196,
+      "responseEnd": 3063
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/image?url=%2Fassets%2Fhero%2Fsubject.webp&w=768&q=75",
+      "initiatorType": "img",
+      "transferSize": 21341,
+      "encodedBodySize": 21041,
+      "decodedBodySize": 21041,
+      "duration": 2772,
+      "startTime": 197,
+      "responseEnd": 2969
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/3kb0mpovur4_r.js",
+      "initiatorType": "script",
+      "transferSize": 6896,
+      "encodedBodySize": 6596,
+      "decodedBodySize": 18176,
+      "duration": 192,
+      "startTime": 3086,
+      "responseEnd": 3278
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/1p5yv2y1mcp-x.js",
+      "initiatorType": "script",
+      "transferSize": 17874,
+      "encodedBodySize": 17574,
+      "decodedBodySize": 43462,
+      "duration": 244,
+      "startTime": 3285,
+      "responseEnd": 3529
+    },
+    {
+      "name": "http://127.0.0.1:3100/?_rsc=5CB68i4pnAekjehf",
+      "initiatorType": "fetch",
+      "transferSize": 608,
+      "encodedBodySize": 308,
+      "decodedBodySize": 631,
+      "duration": 155,
+      "startTime": 3482,
+      "responseEnd": 3637
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/14-rh70ye4e5_.js",
+      "initiatorType": "script",
+      "transferSize": 485,
+      "encodedBodySize": 185,
+      "decodedBodySize": 185,
+      "duration": 156,
+      "startTime": 3595,
+      "responseEnd": 3751
+    },
+    {
+      "name": "http://127.0.0.1:3100/?_rsc=8nTjltbQWvg6NcbE",
+      "initiatorType": "fetch",
+      "transferSize": 8725,
+      "encodedBodySize": 8425,
+      "decodedBodySize": 42191,
+      "duration": 201,
+      "startTime": 3650,
+      "responseEnd": 3852
+    }
+  ],
+  "javaScriptResources": [
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/0d5-zwjgwmyyy.js",
+      "initiatorType": "link",
+      "transferSize": 4041,
+      "encodedBodySize": 3741,
+      "decodedBodySize": 13459,
+      "duration": 844,
+      "startTime": 189,
+      "responseEnd": 1033
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/2m7z1zbibcxn9.js",
+      "initiatorType": "script",
+      "transferSize": 7463,
+      "encodedBodySize": 7163,
+      "decodedBodySize": 26131,
+      "duration": 944,
+      "startTime": 189,
+      "responseEnd": 1132
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/turbopack-27u243h3tbor7.js",
+      "initiatorType": "script",
+      "transferSize": 4911,
+      "encodedBodySize": 4611,
+      "decodedBodySize": 11776,
+      "duration": 1145,
+      "startTime": 189,
+      "responseEnd": 1333
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/1wob25t6ss4ek.js",
+      "initiatorType": "script",
+      "transferSize": 46573,
+      "encodedBodySize": 46273,
+      "decodedBodySize": 165619,
+      "duration": 1931,
+      "startTime": 189,
+      "responseEnd": 2120
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/1kh4iistgevf_.js",
+      "initiatorType": "script",
+      "transferSize": 72490,
+      "encodedBodySize": 72190,
+      "decodedBodySize": 229321,
+      "duration": 2546,
+      "startTime": 189,
+      "responseEnd": 2735
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/2rxk87-bowcz6.js",
+      "initiatorType": "script",
+      "transferSize": 5171,
+      "encodedBodySize": 4871,
+      "decodedBodySize": 13311,
+      "duration": 1244,
+      "startTime": 189,
+      "responseEnd": 1433
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/3kd0gwfm-w7nu.js",
+      "initiatorType": "script",
+      "transferSize": 3814,
+      "encodedBodySize": 3514,
+      "decodedBodySize": 13756,
+      "duration": 1523,
+      "startTime": 189,
+      "responseEnd": 1712
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/1zxd9-pkyupzt.js",
+      "initiatorType": "script",
+      "transferSize": 16641,
+      "encodedBodySize": 16341,
+      "decodedBodySize": 40418,
+      "duration": 1753,
+      "startTime": 189,
+      "responseEnd": 1942
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/32blfjmtynnis.js",
+      "initiatorType": "script",
+      "transferSize": 6045,
+      "encodedBodySize": 5745,
+      "decodedBodySize": 17916,
+      "duration": 1853,
+      "startTime": 189,
+      "responseEnd": 2041
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/1o7zrpr79zn93.js",
+      "initiatorType": "script",
+      "transferSize": 16705,
+      "encodedBodySize": 16405,
+      "decodedBodySize": 43615,
+      "duration": 2260,
+      "startTime": 189,
+      "responseEnd": 2448
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/170w8f0004h5v.js",
+      "initiatorType": "script",
+      "transferSize": 27981,
+      "encodedBodySize": 27681,
+      "decodedBodySize": 71103,
+      "duration": 2654,
+      "startTime": 196,
+      "responseEnd": 2849
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/21x-16f3-kp4z.js",
+      "initiatorType": "script",
+      "transferSize": 21415,
+      "encodedBodySize": 21115,
+      "decodedBodySize": 70911,
+      "duration": 2532,
+      "startTime": 196,
+      "responseEnd": 2727
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/2x4hiydpbdqsx.js",
+      "initiatorType": "script",
+      "transferSize": 22039,
+      "encodedBodySize": 21739,
+      "decodedBodySize": 54032,
+      "duration": 2604,
+      "startTime": 196,
+      "responseEnd": 2800
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/3kb0mpovur4_r.js",
+      "initiatorType": "script",
+      "transferSize": 6896,
+      "encodedBodySize": 6596,
+      "decodedBodySize": 18176,
+      "duration": 192,
+      "startTime": 3086,
+      "responseEnd": 3278
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/1p5yv2y1mcp-x.js",
+      "initiatorType": "script",
+      "transferSize": 17874,
+      "encodedBodySize": 17574,
+      "decodedBodySize": 43462,
+      "duration": 244,
+      "startTime": 3285,
+      "responseEnd": 3529
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/static/chunks/14-rh70ye4e5_.js",
+      "initiatorType": "script",
+      "transferSize": 485,
+      "encodedBodySize": 185,
+      "decodedBodySize": 185,
+      "duration": 156,
+      "startTime": 3595,
+      "responseEnd": 3751
+    }
+  ],
+  "imageResources": [
+    {
+      "name": "http://127.0.0.1:3100/_next/image?url=%2Fassets%2Fhero%2Fportal-ring.webp&w=768&q=75",
+      "initiatorType": "link",
+      "transferSize": 10746,
+      "encodedBodySize": 10446,
+      "decodedBodySize": 10446,
+      "duration": 623,
+      "startTime": 188,
+      "responseEnd": 811
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/image?url=%2Fassets%2Fhero%2Flandscape-dark.webp&w=1280&q=75",
+      "initiatorType": "img",
+      "transferSize": 54415,
+      "encodedBodySize": 54115,
+      "decodedBodySize": 54115,
+      "duration": 2868,
+      "startTime": 196,
+      "responseEnd": 3063
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/image?url=%2Fassets%2Fhero%2Fsubject.webp&w=768&q=75",
+      "initiatorType": "img",
+      "transferSize": 21341,
+      "encodedBodySize": 21041,
+      "decodedBodySize": 21041,
+      "duration": 2772,
+      "startTime": 197,
+      "responseEnd": 2969
+    }
+  ],
+  "heroImages": [
+    {
+      "name": "http://127.0.0.1:3100/_next/image?url=%2Fassets%2Fhero%2Fportal-ring.webp&w=768&q=75",
+      "initiatorType": "link",
+      "transferSize": 10746,
+      "encodedBodySize": 10446,
+      "decodedBodySize": 10446,
+      "duration": 623,
+      "startTime": 188,
+      "responseEnd": 811
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/image?url=%2Fassets%2Fhero%2Flandscape-dark.webp&w=1280&q=75",
+      "initiatorType": "img",
+      "transferSize": 54415,
+      "encodedBodySize": 54115,
+      "decodedBodySize": 54115,
+      "duration": 2868,
+      "startTime": 196,
+      "responseEnd": 3063
+    },
+    {
+      "name": "http://127.0.0.1:3100/_next/image?url=%2Fassets%2Fhero%2Fsubject.webp&w=768&q=75",
+      "initiatorType": "img",
+      "transferSize": 21341,
+      "encodedBodySize": 21041,
+      "decodedBodySize": 21041,
+      "duration": 2772,
+      "startTime": 197,
+      "responseEnd": 2969
+    }
+  ]
+}

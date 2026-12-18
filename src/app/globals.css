@@ -297,6 +297,41 @@
   }
 }
 
+/* Small-screen hero: readable editorial copy first, artwork in a measured
+   lower band. The observer-provided copy edge keeps the art below wrapped copy
+   at browser zoom without changing the desktop composition. */
+@media (max-width: 1023px) {
+  .hero-intro-panel {
+    box-sizing: border-box;
+    border: 1px solid color-mix(in srgb, var(--text-primary) 14%, var(--divider));
+    border-radius: 1.25rem;
+    padding: clamp(1rem, 4vw, 1.25rem);
+    background-color: var(--surface);
+    box-shadow: 0 18px 46px -34px color-mix(in srgb, var(--text-primary) 42%, transparent);
+  }
+
+  .hero-intro-panel .text-shadow-hero {
+    text-shadow: none;
+  }
+
+  .hero-intro-panel [data-entrance="description"] {
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  .hero-portal {
+    left: 66%;
+    top: max(74svh, calc(var(--hero-copy-bottom, 30rem) + min(14.5svh, 29vw) + 1rem));
+    width: min(29svh, 58vw);
+  }
+
+  .hero-subject {
+    left: 38%;
+    top: max(66svh, calc(var(--hero-copy-bottom, 30rem) + 1.25rem));
+    width: min(46vw, 14rem);
+  }
+}
+
 @layer utilities {
   .text-shadow-hero {
     text-shadow: 0 2px 28px rgba(5, 7, 13, 0.5);
@@ -540,5 +575,69 @@
   .lab-terminal {
     background-color: color-mix(in srgb, var(--bg-deep) 45%, transparent);
     color: var(--text-secondary);
+  }
+}
+
+/* Recruiter résumé: keep the screen view thematic and print a clean document. */
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #171717 !important;
+    print-color-adjust: economy;
+  }
+
+  body > * {
+    visibility: hidden;
+  }
+
+  body main.resume-page,
+  body main.resume-page * {
+    visibility: visible;
+  }
+
+  body main.resume-page {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    color: #171717;
+    background: #fff;
+  }
+
+  body main.resume-page h1,
+  body main.resume-page h2,
+  body main.resume-page h3,
+  body main.resume-page p,
+  body main.resume-page li,
+  body main.resume-page dt,
+  body main.resume-page dd,
+  body main.resume-page a {
+    color: #171717 !important;
+  }
+
+  body main.resume-page .resume-actions,
+  body header,
+  body footer,
+  body .skip-link {
+    display: none !important;
+  }
+
+  body main.resume-page .resume-section {
+    break-inside: auto;
+    padding-block: 1rem;
+  }
+
+  body main.resume-page article.break-inside-avoid {
+    break-inside: avoid;
+  }
+
+  body main.resume-page a {
+    text-decoration: none;
   }
 }

@@ -8,13 +8,15 @@
  * snapshot as a build-time fallback if the API is unreachable.
  */
 import { githubSnapshot } from "@/data/github-snapshot";
+import { verifiedPullRequestHighlights } from "@/data/pull-request-highlights";
+import { selectMergedPullRequests, type GitHubPullRequest } from "@/lib/github-prs";
 
 const API_ROOT = "https://api.github.com";
 const USER = "vinit-kumar-011";
 const REQUEST_TIMEOUT_MS = 8_000;
 const REVALIDATE_SECONDS = 3_600;
 const MAX_REPOS = 6;
-const MAX_EVENTS = 6;
+const MAX_PULL_REQUESTS = 5;
 
 /**
  * Flagship repositories the homepage showcase leads with, in display order.
@@ -25,7 +27,7 @@ export const FLAGSHIP_REPOS = ["SHRAMIK", "BriefReady", "PolarLog", "vinit-portf
 export type GitHubRepo = {
   id: number;
   name: string;
-  description: string;
+  description: string | null;
   url: string;
   language: string | null;
   stars: number;
@@ -40,22 +42,12 @@ export type GitHubProfile = {
   publicRepos: number;
 };
 
-export type GitHubEvent = {
-  id: string;
-  /** Normalised public event type, e.g. "PushEvent". */
-  type: string;
-  /** One-line, human-readable description of what actually happened. */
-  summary: string;
-  repoName: string;
-  repoUrl: string;
-  createdAt: string;
-};
-
 export type GitHubActivity = {
   repos: GitHubRepo[];
   profile: GitHubProfile;
   totalPublicRepos: number;
-  events: GitHubEvent[];
+  pullRequests: GitHubPullRequest[];
+  pullRequestSource: "live" | "verified";
   /** "live" = GitHub REST, "snapshot" = verified offline fallback. */
   source: "live" | "snapshot";
   syncedAt: string;
@@ -78,21 +70,6 @@ type RawProfile = {
   name?: string | null;
   html_url: string;
   public_repos: number;
-};
-
-type RawEvent = {
-  id: string;
-  type: string;
-  created_at: string;
-  repo?: { name: string; url: string } | null;
-  payload?: {
-    action?: string;
-    ref_type?: string;
-    number?: number;
-    size?: number;
-    commits?: unknown[];
-    release?: { name?: string | null; tag_name?: string | null };
-  };
 };
 
 async function fetchJson(path: string): Promise<unknown> {
@@ -133,7 +110,7 @@ function selectRepos(repos: RawRepo[]): GitHubRepo[] {
     .map((repo) => ({
       id: repo.id,
       name: repo.name,
-      description: repo.description?.trim() || "Public repository — no description supplied.",
+      description: repo.description?.trim() || null,
       url: repo.html_url,
       language: repo.language ?? null,
       stars: repo.stargazers_count,
@@ -142,76 +119,12 @@ function selectRepos(repos: RawRepo[]): GitHubRepo[] {
     }));
 }
 
-/** "owner/repo" -> "repo", for readable one-line summaries. */
-function shortRepo(name: string): string {
-  return name.replace(/^[^/]+\//, "");
-}
-
-/** Turn a raw public event into one honest line. Unknown types stay literal. */
-function summarizeEvent(event: RawEvent): string {
-  const repo = event.repo?.name ? shortRepo(event.repo.name) : "a repository";
-  const payload = event.payload ?? {};
-  const number = payload.number;
-
-  switch (event.type) {
-    case "PushEvent": {
-      const commits = payload.size ?? payload.commits?.length;
-      return commits == null
-        ? `Pushed to ${repo}`
-        : `Pushed ${commits} commit${commits === 1 ? "" : "s"} to ${repo}`;
-    }
-    case "PullRequestEvent":
-      return payload.action
-        ? `${payload.action === "opened" ? "Opened" : payload.action === "closed" ? "Closed" : payload.action} pull request ${number ? `#${number} ` : ""}in ${repo}`
-        : `Updated a pull request in ${repo}`;
-    case "CreateEvent":
-      return `Created a ${payload.ref_type ?? "reference"} in ${repo}`;
-    case "DeleteEvent":
-      return `Deleted a reference in ${repo}`;
-    case "PublicEvent":
-      return `Made ${repo} public`;
-    case "ForkEvent":
-      return `Forked ${repo}`;
-    case "WatchEvent":
-      return `Followed ${repo}`;
-    case "IssuesEvent":
-      return `${payload.action === "opened" ? "Opened" : "Updated"} issue ${number ? `#${number} ` : ""}in ${repo}`;
-    case "IssueCommentEvent":
-      return `Commented on issue ${number ? `#${number} ` : ""}in ${repo}`;
-    case "ReleaseEvent":
-      return `Published ${payload.release?.name ?? payload.release?.tag_name ?? "a release"} in ${repo}`;
-    default:
-      return `${event.type} in ${repo}`;
-  }
-}
-
 function isRawRepo(value: unknown): value is RawRepo {
   return typeof value === "object" && value !== null && "id" in value && "name" in value;
 }
 
 function isRawProfile(value: unknown): value is RawProfile {
   return typeof value === "object" && value !== null && "login" in value && "public_repos" in value;
-}
-
-function isRawEvent(value: unknown): value is RawEvent {
-  return typeof value === "object" && value !== null && "id" in value && "type" in value;
-}
-
-function selectEvents(events: RawEvent[]): GitHubEvent[] {
-  return events
-    .filter(isRawEvent)
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-    .slice(0, MAX_EVENTS)
-    .map((event) => ({
-      id: event.id,
-      type: event.type,
-      summary: summarizeEvent(event),
-      repoName: event.repo?.name ?? "",
-      repoUrl: event.repo
-        ? `https://github.com/${event.repo.name}`
-        : `https://github.com/${USER}`,
-      createdAt: event.created_at,
-    }));
 }
 
 export async function getGitHubActivity(): Promise<GitHubActivity> {
@@ -231,6 +144,12 @@ export async function getGitHubActivity(): Promise<GitHubActivity> {
       throw new Error("Unexpected GitHub repositories payload.");
     }
 
+    const pullRequestSelection = selectMergedPullRequests(
+      Array.isArray(eventsRaw) ? eventsRaw : [],
+      verifiedPullRequestHighlights,
+      MAX_PULL_REQUESTS,
+    );
+
     return {
       repos: selectRepos(reposRaw),
       profile: {
@@ -240,7 +159,8 @@ export async function getGitHubActivity(): Promise<GitHubActivity> {
         publicRepos: profileRaw.public_repos,
       },
       totalPublicRepos: profileRaw.public_repos,
-      events: Array.isArray(eventsRaw) ? selectEvents(eventsRaw) : [],
+      pullRequests: pullRequestSelection.items,
+      pullRequestSource: pullRequestSelection.source,
       source: "live",
       syncedAt,
     };

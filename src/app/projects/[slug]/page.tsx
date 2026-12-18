@@ -118,6 +118,16 @@ export default async function ProjectCaseStudyPage({
             <p className="mt-3 font-serif text-[clamp(1.4rem,3vw,2.1rem)] italic text-flame">{project.tagline}</p>
             {project.context && <p className="mt-4 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-ink-muted">{project.context}</p>}
             <p className="mt-5 max-w-[44rem] text-[clamp(1rem,1.6vw,1.2rem)] leading-[1.75] text-ink-soft">{study.positioning}</p>
+            <nav aria-label={`${project.name} source links`} className="mt-6 flex flex-wrap gap-2.5">
+              <a href={project.links.repo} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold text-ink transition-colors hover:border-flame hover:text-flame" style={{ borderColor: "var(--editorial-border)" }}>
+                Repository source <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              {project.links.evidence.map((source) => (
+                <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold text-ink-soft transition-colors hover:border-flame hover:text-flame" style={{ borderColor: "var(--editorial-border)" }}>
+                  {source.label} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              ))}
+            </nav>
           </div>
 
           <aside className="editorial-card-strong p-5 sm:p-6" aria-label="Project status and attribution">
@@ -129,7 +139,9 @@ export default async function ProjectCaseStudyPage({
             </div>
             <p className="mt-4 text-sm leading-[1.7] text-ink">{project.maturity}</p>
             <div className="mt-5 border-t pt-4" style={{ borderColor: "var(--editorial-border)" }}>
-              <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">Contribution</p>
+              <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">Vinit’s role</p>
+              <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-ink-soft">{project.role}</p>
+              <p className="mt-4 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">Contribution</p>
               <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-ink-soft">{project.contribution}</p>
             </div>
             <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Repository-documented technologies">
@@ -174,7 +186,13 @@ export default async function ProjectCaseStudyPage({
           </div>
         </section>
 
-        <section className="mt-16 border-t pt-10" style={{ borderColor: "var(--divider)" }} aria-labelledby="case-solution-title">
+        <CaseStudyWalkthrough projectName={project.name} steps={study.walkthrough} />
+
+        <details className="mt-10 border-y py-4" style={{ borderColor: "var(--divider)" }}>
+          <summary className="cursor-pointer text-sm font-semibold text-ink hover:text-flame focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame">
+            Additional scope and implementation details
+          </summary>
+          <section className="mt-6 border-t pt-7" style={{ borderColor: "var(--divider)" }} aria-labelledby="case-solution-title">
           <div className="max-w-[52rem]">
             <p className="eyebrow">02 / SCOPE</p>
             <h2 id="case-solution-title" className="mt-3 text-[clamp(1.7rem,4vw,2.5rem)] font-semibold tracking-[-0.035em] text-ink">What exists—and what does not.</h2>
@@ -188,9 +206,8 @@ export default async function ProjectCaseStudyPage({
             <EvidenceList kind="prototype" title="Prototype / qualified" intro="Present with explicit maturity or verification limits." items={study.solution.prototype} />
             <EvidenceList kind="planned" title="Planned / next" intro="Direction or future work, not a current capability." items={study.solution.planned} />
           </div>
-        </section>
-
-        <CaseStudyWalkthrough projectName={project.name} steps={study.walkthrough} />
+          </section>
+        </details>
 
         <section className="mt-16 border-t pt-10" style={{ borderColor: "var(--divider)" }} aria-labelledby="case-architecture-title">
           <div className="grid gap-5 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:items-end">
@@ -212,6 +229,12 @@ export default async function ProjectCaseStudyPage({
                         <h4 className="text-sm font-semibold text-ink">{node.title}</h4>
                         <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink-muted">{node.detail}</p>
                       </div>
+                      {index < group.nodes.length - 1 && (
+                        <>
+                          <span className="absolute -bottom-3 left-1/2 z-10 -translate-x-1/2 text-flame" aria-hidden="true">↓</span>
+                          <span className="sr-only">Flows next to {group.nodes[index + 1]?.title}.</span>
+                        </>
+                      )}
                     </li>
                   ))}
                 </ol>
@@ -221,45 +244,66 @@ export default async function ProjectCaseStudyPage({
           <p className="mt-4 max-w-[66rem] text-[0.75rem] leading-relaxed text-ink-muted">{study.architecture.note}</p>
         </section>
 
-        <section className="mt-16 grid gap-8 border-t pt-10 lg:grid-cols-[minmax(12rem,0.48fr)_minmax(0,1.52fr)] lg:gap-16" style={{ borderColor: "var(--divider)" }} aria-labelledby="case-decisions-title">
-          <div>
-            <p className="eyebrow">04 / ENGINEERING NOTES</p>
-            <h2 id="case-decisions-title" className="mt-3 text-[clamp(1.7rem,4vw,2.5rem)] font-semibold tracking-[-0.035em] text-ink">Decisions worth keeping visible.</h2>
-          </div>
-          <div className="divide-y" style={{ borderColor: "var(--editorial-border)" }}>
-            {study.decisions.map((decision, index) => (
-              <article key={decision.title} className="grid gap-2 py-5 first:pt-0 sm:grid-cols-[3rem_0.72fr_1.28fr] sm:gap-4">
-                <span className="font-mono text-[0.6875rem] text-flame">{String(index + 1).padStart(2, "0")}</span>
-                <h3 className="text-sm font-semibold leading-relaxed text-ink">{decision.title}</h3>
-                <p className="text-sm leading-[1.75] text-ink-soft">{decision.rationale}</p>
+        <section className="mt-16 border-t pt-10" style={{ borderColor: "var(--divider)" }} aria-labelledby="case-engineering-title">
+          <p className="eyebrow">ENGINEERING DECISION</p>
+          <h2 id="case-engineering-title" className="mt-3 text-[clamp(1.7rem,4vw,2.5rem)] font-semibold tracking-[-0.035em] text-ink">Challenge, decision and trade-off.</h2>
+          <div className="mt-6 grid gap-4 lg:grid-cols-3">
+            {([
+              ["Challenge", study.engineering.challenge],
+              ["Decision · Vinit’s contribution", study.engineering.decision],
+              ["Trade-off", study.engineering.tradeoff],
+            ] as const).map(([label, copy]) => (
+              <article key={label} className="editorial-card p-5 sm:p-6">
+                <h3 className="text-[0.6875rem] font-semibold uppercase tracking-[0.17em] text-flame">{label}</h3>
+                <p className="mt-3 text-sm leading-[1.8] text-ink-soft">{copy}</p>
               </article>
             ))}
           </div>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <article className="editorial-card-strong p-5 sm:p-6">
+              <h3 className="text-[0.6875rem] font-semibold uppercase tracking-[0.17em] text-ink-muted">Result</h3>
+              <p className="mt-3 text-sm leading-[1.8] text-ink-soft">{study.result}</p>
+            </article>
+            <article className="editorial-card-strong p-5 sm:p-6">
+              <h3 className="text-[0.6875rem] font-semibold uppercase tracking-[0.17em] text-ink-muted">Limitation</h3>
+              <p className="mt-3 text-sm leading-[1.8] text-ink-soft">{study.limitation}</p>
+            </article>
+          </div>
         </section>
 
-        <section className="mt-16 border-t pt-10" style={{ borderColor: "var(--divider)" }} aria-labelledby="case-verification-title">
-          <div className="grid gap-5 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:items-end">
-            <div>
-              <p className="eyebrow">05 / EVIDENCE & VERIFICATION</p>
-              <h2 id="case-verification-title" className="mt-3 text-[clamp(1.7rem,4vw,2.5rem)] font-semibold tracking-[-0.035em] text-ink">Claims, with their limits.</h2>
-            </div>
-            <p className="text-sm leading-[1.8] text-ink-soft">Public documentation and source were inspected for this portfolio. A source file, repository report or deployment record is not presented as independent validation of live behavior.</p>
+        <details className="mt-10 border-y py-4" style={{ borderColor: "var(--divider)" }}>
+          <summary className="cursor-pointer text-sm font-semibold text-ink hover:text-flame focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame">
+            More technical decisions and verification notes
+          </summary>
+          <div className="mt-6 grid gap-10 border-t pt-7 lg:grid-cols-2" style={{ borderColor: "var(--divider)" }}>
+            <section aria-labelledby="case-decisions-title">
+              <h3 id="case-decisions-title" className="text-base font-semibold text-ink">Additional design decisions</h3>
+              <ol className="mt-4 space-y-4">
+                {study.decisions.map((decision) => (
+                  <li key={decision.title} className="border-l pl-4" style={{ borderColor: "var(--editorial-border)" }}>
+                    <h4 className="text-sm font-semibold text-ink">{decision.title}</h4>
+                    <p className="mt-1.5 text-sm leading-[1.75] text-ink-soft">{decision.rationale}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <section aria-labelledby="case-verification-title">
+              <h3 id="case-verification-title" className="text-base font-semibold text-ink">Evidence notes</h3>
+              <ul className="mt-4 space-y-4">
+                {study.verification.map((item) => (
+                  <li key={item.title} className="flex gap-3">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-flame" aria-hidden="true" />
+                    <div>
+                      <h4 className="text-sm font-semibold text-ink">{item.title}</h4>
+                      <p className="mt-1.5 text-sm leading-[1.75] text-ink-soft">{item.detail}</p>
+                      {item.qualification && <p className="mt-2 text-[0.75rem] leading-relaxed text-ink-muted">{item.qualification}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
-          <ul className="mt-7 grid gap-4 md:grid-cols-2">
-            {study.verification.map((item) => (
-              <li key={item.title} className="editorial-card p-5">
-                <div className="flex gap-3">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-flame" aria-hidden="true" />
-                  <div>
-                    <h3 className="text-sm font-semibold text-ink">{item.title}</h3>
-                    <p className="mt-2 text-[0.8125rem] leading-[1.75] text-ink-soft">{item.detail}</p>
-                    {item.qualification && <p className="mt-3 border-l pl-3 text-[0.75rem] leading-relaxed text-ink-muted" style={{ borderColor: "var(--divider)" }}>{item.qualification}</p>}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+        </details>
 
         <section className="mt-16 border-t pt-10" style={{ borderColor: "var(--divider)" }} aria-labelledby="case-next-title">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
@@ -274,24 +318,17 @@ export default async function ProjectCaseStudyPage({
                 ))}
               </ul>
             </div>
-            <aside className="editorial-card-strong flex flex-col justify-between gap-6 p-6 sm:p-8">
+            <div className="editorial-card-strong flex flex-col justify-between gap-6 p-6 sm:p-8">
               <div>
-                <p className="eyebrow">SOURCE LINKS</p>
-                <p className="mt-3 text-sm leading-relaxed text-ink-soft">Review the public repository, or open the repository-documented deployment where one is listed. External availability has not been rechecked as part of this portfolio build.</p>
+                <p className="eyebrow">DISCUSS THE WORK</p>
+                <p className="mt-3 text-sm leading-relaxed text-ink-soft">Questions about my role, implementation choices or project constraints are welcome.</p>
               </div>
               <div className="flex flex-wrap gap-2.5">
-                <a href={project.links.repo} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold text-ink transition-colors hover:border-flame hover:text-flame" style={{ borderColor: "var(--editorial-border)" }}>
-                  Repository <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-                {project.links.demo && <a href={project.links.demo} target="_blank" rel="noopener noreferrer" aria-describedby="case-demo-note" className="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold text-ink transition-colors hover:border-flame hover:text-flame" style={{ borderColor: "var(--editorial-border)" }}>
-                  Repository-listed demo <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>}
                 <Link href="/contact" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold" style={{ background: "var(--grad-flame)", color: "var(--btn-primary-text)" }}>
-                  Discuss the work <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                  Contact Vinit <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
-              {project.demoNote && <p id="case-demo-note" className="text-[0.6875rem] leading-relaxed text-ink-muted">{project.demoNote}</p>}
-            </aside>
+            </div>
           </div>
         </section>
 

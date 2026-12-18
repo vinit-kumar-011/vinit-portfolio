@@ -1,15 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, Search } from "lucide-react";
 import { navLinks, pageSections } from "@/config/navigation";
 import { personal } from "@/config/personal";
 import { cn } from "@/lib/utils";
-import { CommandPalette } from "./CommandPalette";
-import { MobileMenu } from "./MobileMenu";
 import { ThemeToggle } from "./ThemeToggle";
+
+const CommandPalette = dynamic(
+  () => import("./CommandPalette").then((module) => module.CommandPalette),
+  { ssr: false },
+);
+const MobileMenu = dynamic(
+  () => import("./MobileMenu").then((module) => module.MobileMenu),
+  { ssr: false },
+);
+
+const subscribePlatform = () => () => {};
+const serverShortcut = () => "⌘K";
+function platformShortcut() {
+  const platform = navigator.platform.toLowerCase();
+  return /mac|iphone|ipad|ipod/.test(platform) ? "⌘K" : "Ctrl K";
+}
 
 /**
  * Minimal floating navigation. Transparent over the hero, frosted after
@@ -19,9 +34,20 @@ import { ThemeToggle } from "./ThemeToggle";
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuLoaded, setMenuLoaded] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteLoaded, setPaletteLoaded] = useState(false);
   const [active, setActive] = useState("home");
+  const shortcutLabel = useSyncExternalStore(subscribePlatform, platformShortcut, serverShortcut);
   const pathname = usePathname();
+  const openMenu = useCallback(() => {
+    setMenuLoaded(true);
+    setMenuOpen(true);
+  }, []);
+  const openPalette = useCallback(() => {
+    setPaletteLoaded(true);
+    setPaletteOpen(true);
+  }, []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const closePalette = useCallback(() => setPaletteOpen(false), []);
 
@@ -36,12 +62,12 @@ export function Navbar() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setPaletteOpen(true);
+        openPalette();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [openPalette]);
 
   // Scroll-spy only observes homepage sections; route links stay active on
   // their dedicated pages and all #section links remain absolute from there.
@@ -139,12 +165,12 @@ export function Navbar() {
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => setPaletteOpen(true)}
+              onClick={openPalette}
               className="glass-tile h-10 gap-2 px-3 text-ink-soft hover:text-ink"
-              aria-label="Open command palette ⌘K"
+              aria-label={`Open command palette ${shortcutLabel}`}
             >
               <Search className="h-[0.95rem] w-[0.95rem]" strokeWidth={2} />
-              <kbd className="font-mono text-[0.625rem] text-ink-soft">⌘K</kbd>
+              <kbd className="font-mono text-[0.625rem] text-ink-soft">{shortcutLabel}</kbd>
             </button>
 
             <ThemeToggle />
@@ -156,13 +182,13 @@ export function Navbar() {
                 border: "1px solid color-mix(in srgb, var(--text-primary) 26%, transparent)",
               }}
             >
-              Resume
+              Résumé
               <ArrowUpRight className="h-[0.85rem] w-[0.85rem] text-flame" strokeWidth={2.2} />
             </a>
 
             <button
               type="button"
-              onClick={() => setMenuOpen(true)}
+              onClick={openMenu}
               className="glass-tile h-10 w-10 text-ink lg:hidden"
               aria-label="Open menu"
               aria-haspopup="dialog"
@@ -175,8 +201,8 @@ export function Navbar() {
         </nav>
       </header>
 
-      <MobileMenu open={menuOpen} onClose={closeMenu} />
-      <CommandPalette open={paletteOpen} onClose={closePalette} />
+      {menuLoaded && <MobileMenu open={menuOpen} onClose={closeMenu} />}
+      {paletteLoaded && <CommandPalette open={paletteOpen} onClose={closePalette} />}
     </>
   );
 }

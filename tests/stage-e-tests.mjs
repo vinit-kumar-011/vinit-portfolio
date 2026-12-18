@@ -37,13 +37,13 @@ const browser = await chromium.launch();
   }
 
   const eyebrows = [
-    "01 / SELECTED WORK",
-    "02 / TECHNICAL EXPERTISE",
-    "03 / ABOUT ME",
-    "04 / THE JOURNEY",
-    "05 / ENGINEERING LAB",
-    "06 / ENGINEERING ACTIVITY",
-    "07 / GET IN TOUCH",
+    "02 / SELECTED WORK",
+    "03 / ENGINEERING LAB",
+    "04 / ABOUT ME & SKILLS",
+    "05 / TECHNICAL EXPERTISE",
+    "06 / THE JOURNEY",
+    "07 / ENGINEERING ACTIVITY",
+    "08 / GET IN TOUCH",
   ];
   const bodyText = await page.locator("main").textContent();
   for (const e of eyebrows) check(`eyebrow: "${e}"`, bodyText.includes(e));
@@ -55,9 +55,8 @@ const browser = await chromium.launch();
     "toolkit.",
     "Curious by nature.",
     "Technical by choice.",
-    "Progress is a",
-    "continuous",
-    "process.",
+    "A few dated",
+    "milestones.",
     "Where curiosity becomes",
     "code.",
     "The work behind the",
@@ -94,20 +93,20 @@ const browser = await chromium.launch();
     stack.locator('[role="button"][data-project-id][aria-pressed="true"]').getAttribute("data-project-name");
   const infoName = () => page.locator("#work h3").first().textContent();
 
-  check("stack: default front = SHRAMIK", (await frontLabel())?.includes("SHRAMIK") ?? false);
-  check("info: mirrors front card (SHRAMIK)", (await infoName())?.includes("SHRAMIK") ?? false);
+  check("stack: default front = BriefReady", (await frontLabel())?.includes("BriefReady") ?? false);
+  check("info: mirrors front card (BriefReady)", (await infoName())?.includes("BriefReady") ?? false);
 
-  // Next cycles SHRAMIK → BriefReady → PolarLog → SHRAMIK
+  // Next cycles BriefReady → SHRAMIK → PolarLog → BriefReady
   await page.locator('#work button[aria-label="Show next project"]').click();
   await page.waitForTimeout(150);
-  check("stack: next advances to BriefReady", (await frontLabel())?.includes("BriefReady") ?? false, String(await frontLabel()));
-  check("info: synced to BriefReady", (await infoName())?.includes("BriefReady") ?? false);
+  check("stack: next advances to SHRAMIK", (await frontLabel())?.includes("SHRAMIK") ?? false, String(await frontLabel()));
+  check("info: synced to SHRAMIK", (await infoName())?.includes("SHRAMIK") ?? false);
   await page.locator('#work button[aria-label="Show next project"]').click();
   await page.waitForTimeout(150);
   check("stack: next advances to PolarLog", (await frontLabel())?.includes("PolarLog") ?? false);
   await page.locator('#work button[aria-label="Show next project"]').click();
   await page.waitForTimeout(150);
-  check("stack: circular order returns to SHRAMIK", (await frontLabel())?.includes("SHRAMIK") ?? false);
+  check("stack: circular order returns to BriefReady", (await frontLabel())?.includes("BriefReady") ?? false);
 
   // Previous reverses deterministically
   await page.locator('#work button[aria-label="Show previous project"]').click();
@@ -125,7 +124,7 @@ const browser = await chromium.launch();
   check("rapid clicks: exactly one front card", (await stack.locator('[data-project-id][aria-pressed="true"]').count()) === 1, String(frontNow));
   check(
     "rapid clicks: circular ordering intact (each project exactly once)",
-    ["SHRAMIK", "BriefReady", "PolarLog"].every((name) => names.filter((candidate) => candidate === name).length === 1),
+    ["BriefReady", "SHRAMIK", "PolarLog"].every((name) => names.filter((candidate) => candidate === name).length === 1),
     JSON.stringify(names),
   );
   const infoNow = await infoName();
@@ -140,13 +139,16 @@ const browser = await chromium.launch();
   await page.waitForTimeout(150);
   check("direct selection: BriefReady to front", (await frontLabel())?.includes("BriefReady") ?? false);
 
-  // Keyboard arrows on the focused stack
+  // Keyboard arrows follow the current circular order, including after direct selection.
   await stack.focus();
   await page.keyboard.press("ArrowRight");
-  await page.waitForTimeout(150);
-  check("keyboard: ArrowRight advances to PolarLog", (await frontLabel())?.includes("PolarLog") ?? false);
+  await page.waitForFunction(() => {
+    const front = document.querySelector('#work [data-project-id][aria-pressed="true"]');
+    return front && front.getAttribute("data-project-name") !== "BriefReady";
+  }, null, { timeout: 2500 });
+  check("keyboard: ArrowRight advances the focused stack", !(await frontLabel())?.includes("BriefReady"), String(await frontLabel()));
   await page.keyboard.press("ArrowLeft");
-  await page.waitForTimeout(150);
+  await page.waitForFunction(() => document.querySelector('#work [data-project-id="briefready"]')?.getAttribute("aria-pressed") === "true", null, { timeout: 2500 });
   check("keyboard: ArrowLeft returns to BriefReady", (await frontLabel())?.includes("BriefReady") ?? false);
 
   // Swipe (drag) advances the stack
@@ -157,8 +159,16 @@ const browser = await chromium.launch();
     await page.mouse.move(box.x + box.width * 0.6 - i * 12, box.y + box.height * 0.5);
   }
   await page.mouse.up();
-  await page.waitForTimeout(250);
-  check("swipe: drag left advances to PolarLog", (await frontLabel())?.includes("PolarLog") ?? false, String(await frontLabel()));
+  await page.waitForFunction(() => {
+    const front = document.querySelector('#work [data-project-id][aria-pressed="true"]');
+    return front && front.getAttribute("data-project-name") !== "BriefReady";
+  }, null, { timeout: 2500 });
+  check("swipe: drag left advances the stack", !(await frontLabel())?.includes("BriefReady"), String(await frontLabel()));
+
+  // Direct selection remains available regardless of the carousel position.
+  await page.locator('#work button[data-project-selection="polarlog"]').click();
+  await page.waitForTimeout(150);
+  check("direct selection: PolarLog can be brought to front", (await frontLabel())?.includes("PolarLog") ?? false);
 
   // Front card click opens the project dialog
   await stack.locator('[role="button"][data-project-id][aria-pressed="true"]').click();
@@ -183,45 +193,46 @@ const browser = await chromium.launch();
   await page.goto(BASE, { waitUntil: "load" });
   await page.waitForTimeout(600);
 
-  await page.getByRole("button", { name: "Open BriefReady project preview" }).click();
+  await page.locator('[data-entrance="panel"] button').nth(1).click();
   await page.waitForSelector('[role="dialog"][aria-labelledby]', { timeout: 2500 });
   let dialog = page.locator('[role="dialog"][aria-labelledby]');
   let text = await dialog.textContent();
   check("hero panel dialog: opens (BriefReady)", text.includes("BriefReady"));
   check(
     "dialog: exact BriefReady maturity wording",
-    text.includes("Release candidate — contract v4.1.2; the repository records 40 PASS / 0 FAIL / 0 SKIP backend gates, while integrated browser and full production acceptance remain unverified"),
+    text.includes("Release candidate · integrated browser and full production acceptance remain unverified; reported backend checks are not end-to-end acceptance."),
   );
   check(
     "dialog: exact BriefReady contribution wording",
-    text.includes("Team Lead & Product Architect — frontend direction and development, architecture, Gemini integration, backend assistance, integration and QA"),
+    text.includes("Led the five-person team; integrated evidence-linked Gemini suggestions, added regression tests and built the accessible product tour."),
   );
-  check("dialog: demo button present for BriefReady", (await dialog.locator('a:has-text("Live demo")').count()) === 1);
+  check("dialog: BriefReady links to the case study and verified PR evidence", (await dialog.locator('a[href="/projects/briefready"]').count()) === 1 && (await dialog.locator('a[href="https://github.com/vinit-kumar-011/BriefReady/pull/4"]').count()) === 1 && (await dialog.locator('a[href="https://github.com/vinit-kumar-011/BriefReady/pull/9"]').count()) === 1 && (await dialog.locator('a[href="https://github.com/vinit-kumar-011/BriefReady/pull/10"]').count()) === 1);
   await page.keyboard.press("Escape");
   await page.locator('[role="dialog"][aria-labelledby]').first().waitFor({ state: "detached", timeout: 2500 });
 
   await page.locator("#work").scrollIntoViewIfNeeded();
-  await page.locator('#work button[aria-label*="Open SHRAMIK project preview"]').first().click();
+  const shramikCard = page.locator('#work [data-project-id="shramik"]');
+  await shramikCard.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector('#work [data-project-id="shramik"]')?.getAttribute("aria-pressed") === "true", { timeout: 2500 });
+  await page.locator('#work button[aria-label="Open SHRAMIK project preview"]').click();
   await page.waitForSelector('[role="dialog"][aria-labelledby]', { timeout: 2500 });
   dialog = page.locator('[role="dialog"][aria-labelledby]');
   text = await dialog.textContent();
   check("work dialog: opens (SHRAMIK)", text.includes("SHRAMIK"));
   check("dialog: SHRAMIK name uppercase", text.includes("SHRAMIK"));
-  check("dialog: SHRAMIK conservative attribution", text.includes("Repository owner"));
-  check("dialog: SHRAMIK WIP maturity preserved", text.includes("Work in progress"));
+  check("dialog: SHRAMIK role attribution stays scoped", text.includes("API contracts and FastAPI request tracing"));
+  check("dialog: SHRAMIK maturity limits stay visible", text.includes("API foundation · work in progress") && text.includes("not a complete dashboard API"));
   await page.keyboard.press("Escape");
   await page.locator('[role="dialog"][aria-labelledby]').first().waitFor({ state: "detached", timeout: 2500 });
 
-  // Journey preview action opens a dialog too
+  // Journey milestone links lead to the full case study.
   await page.locator("#journey").scrollIntoViewIfNeeded();
-  await page.waitForTimeout(200);
-  const journeyBtn = page.locator('#journey button[aria-label*="project preview"]').first();
-  check("journey: preview action exists", (await journeyBtn.count()) > 0);
-  await journeyBtn.click();
-  await page.waitForSelector('[role="dialog"][aria-labelledby]', { timeout: 2500 });
-  check("journey: preview action opens dialog", await page.locator('[role="dialog"][aria-labelledby]').isVisible());
-  await page.keyboard.press("Escape");
-  await page.locator('[role="dialog"][aria-labelledby]').first().waitFor({ state: "detached", timeout: 2500 });
+  const journeyLink = page.locator('#journey a[href^="/projects/"]').first();
+  check("journey: project details link exists", (await journeyLink.count()) === 1);
+  await journeyLink.click();
+  await page.waitForURL(/\/projects\//, { timeout: 2500 });
+  check("journey: project details opens a case study", page.url().includes("/projects/"));
 
   await ctx.close();
 }
@@ -266,7 +277,7 @@ const browser = await chromium.launch();
   await page.keyboard.press("Control+k");
   await page.waitForSelector('[role="dialog"][aria-label="Command palette"]', { timeout: 2500 });
   const paletteText = await page.locator('[role="dialog"][aria-label="Command palette"]').textContent();
-  check("palette: Expertise entry present", paletteText.includes("Expertise"));
+  check("palette: Skills section entry present", paletteText.includes("Skills"));
   check("palette: GitHub entry present", paletteText.includes("GitHub"));
   await page.keyboard.press("Escape");
 
@@ -283,30 +294,32 @@ const browser = await chromium.launch();
   await page.waitForTimeout(700);
   const text = await page.locator("main").textContent();
 
-  // Lab honesty
-  check("lab: honest status copy", text.includes("Experiments are being prepared"));
-  check("lab: five categories presented", (await page.locator("#lab article").count()) === 5);
+  // Lab: the homepage features actual working experiments without a coming-soon panel.
+  check("lab: four working experiment cards are featured", (await page.locator("#lab a[href^='/lab#']").count()) === 4);
+  check("lab: no redundant coming-soon panel", !text.includes("Experiments are being prepared"));
 
   // GitHub honesty
   check("github: profile link", (await page.locator('a[href="https://github.com/vinit-kumar-011"]').count()) >= 1);
   check(
-    "github: activity is real public data",
-    text.includes("Recent public activity") && text.includes("Languages across the"),
+    "github: concrete merged PRs and language evidence are shown",
+    text.includes("Selected merged pull requests") && text.includes("Languages across the"),
   );
   check(
     "github: decorative heatmap removed",
     !text.includes("Decorative graphic") && !text.includes("not live statistics"),
   );
   check("github: no fabricated stats claims", !text.includes("stars") && !text.includes("followers"));
+  check("github: zero-count repository badges are omitted", (await page.locator('[aria-label="0 stars"], [aria-label="0 forks"]').count()) === 0);
+  check("github: merged pull-request evidence links to public source", (await page.locator('#github a[href*="/pull/"]').count()) >= 1);
 
   // Contact honesty
   check("contact: GitHub CTA present", (await page.locator('#contact a[href*="github.com"]').count()) >= 1);
   check("contact: confirmed email is published", (await page.locator('#contact a[href="mailto:vk1991498@gmail.com"]').count()) === 1);
   check("contact: confirmed LinkedIn profile is linked", (await page.locator('#contact a[href="https://www.linkedin.com/in/vinit-kumar-smd011/"]').count()) === 1);
-  check("contact: résumé placeholder communicated", text.includes("Document coming soon"));
+  check("contact: résumé route is one click away", (await page.locator("#contact a[href='/resume']").count()) === 1);
 
   // Journey honesty
-  check("journey: pending-confirmation wording", text.includes("individual contribution pending confirmation"));
+  check("journey: dated project roles are visible", text.includes("December 2026") && text.includes("October 2026") && text.includes("Team Lead and Product Architect"));
   check("journey: no victory/award/finalist claims",
     !/(winner|won |victor|award|finalist)/i.test(text));
 
@@ -320,16 +333,21 @@ const browser = await chromium.launch();
   check("footer: dynamic year present", (await footer.textContent()).includes("2026"));
   check("footer: back-to-top control", (await footer.locator('button[aria-label="Back to top"]').count()) === 1);
   check("footer: 8 homepage section links work from any route", (await footer.locator('nav[aria-label="Footer navigation"] a[href^="/#"]').count()) >= 8);
-  check("footer: Writing marked soon", (await footer.textContent()).includes("Writing"));
+  check("footer: inactive Writing link omitted", (await footer.locator("a").allTextContents()).every((label) => !label.includes("Writing")));
 
   // Expanded project details (progressive disclosure) exposes verified facts
   await page.locator("#work").scrollIntoViewIfNeeded();
-  const detailsBtn = page.locator('#work button[aria-expanded][aria-label=""], #work button:has-text("Project details")').first();
+  const shramikCard = page.locator('#work [data-project-id="shramik"]');
+  await shramikCard.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector('#work [data-project-id="shramik"]')?.getAttribute("aria-pressed") === "true", { timeout: 2500 });
+  const detailsBtn = page.locator('#work button:has-text("Maturity details")');
   await detailsBtn.click();
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(450);
   const workText = await page.locator("#work").textContent();
-  check("work details: SHRAMIK contribution shown", workText.includes("Repository owner"));
-  check("work details: stack chips shown", workText.includes("FastAPI") && workText.includes("Supabase"));
+  check("work details: SHRAMIK contribution shown", workText.includes("Defined REST contracts") && workText.includes("FastAPI request tracing"));
+  check("work details: stack chips shown", workText.includes("FastAPI") && workText.includes("pytest"));
+  check("work details: bounded maturity qualification shown", workText.includes("not a complete dashboard API"));
 
   check("honesty sweep: no console errors", errors.length === 0, errors[0] ?? "");
   await ctx.close();

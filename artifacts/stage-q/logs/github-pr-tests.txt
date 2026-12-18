@@ -1,0 +1,7 @@
+PASS  GitHub evidence: only merged pull requests are selected
+PASS  GitHub evidence: duplicate events deduplicate by repo and PR number
+PASS  GitHub evidence: distinct repositories keep same-number PRs distinct
+PASS  GitHub evidence: latest merged item is first
+PASS  GitHub evidence: empty live event feed uses verified fallback
+
+ALL GITHUB PR TESTS PASSED

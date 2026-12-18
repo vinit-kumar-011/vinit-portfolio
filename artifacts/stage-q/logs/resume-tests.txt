@@ -1,0 +1,21 @@
+PASS  HTML résumé responds successfully — 200
+PASS  HTML résumé contains a single descriptive h1
+PASS  HTML résumé exposes verified education and selected work
+PASS  HTML résumé canonical URL is /resume
+PASS  résumé index policy permits the HTML recruiter page
+PASS  download anchor uses same-origin path and expected filename
+PASS  ordinary Open PDF link remains available
+PASS  PDF responds HTTP 200 with application/pdf — 200 application/pdf
+PASS  PDF has a valid PDF signature
+PASS  PDF response carries noindex — noindex, nofollow, noarchive
+PASS  PDF response is not immutable-cached — public, max-age=0, must-revalidate
+PASS  served PDF SHA-256 matches the supplied original — 45f3680f495dc60d3a39d8d6486c249916a92b2eb651edf8bca9714974f27466
+PASS  hero offers a direct PDF download
+PASS  browser completes download with the intended filename — Vinit_Kumar_Resume.pdf
+PASS  browser download bytes match the supplied original
+PASS  Résumé page has semantic education, skills and contribution sections
+PASS  résumé PDF actions are easy to reach at top
+PASS  command search finds résumé actions using CV
+PASS  command search finds résumé actions without accent
+
+ALL RÉSUMÉ CHECKS PASSED

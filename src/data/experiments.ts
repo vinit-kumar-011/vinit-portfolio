@@ -55,6 +55,19 @@ export const labCategories: LabCategory[] = [
 /** Verified, publicly viewable experiments — all live on /lab. */
 export const experiments: Experiment[] = [
   {
+    id: "motion-studio",
+    title: "Motion Engineering Studio",
+    category: "motion-ui",
+    summary:
+      "Tune spring physics and tween timing, then inspect or copy the matching React transition snippet.",
+    link: "/lab#motion-studio",
+    capabilities: [
+      "Adjust stiffness, damping, mass, duration and easing",
+      "Replay, pause and reset an accessible stacked-card preview",
+      "Copy a fixed snippet that matches the selected settings",
+    ],
+  },
+  {
     id: "algorithm-visualizer",
     title: "Algorithm Visualizer",
     category: "algorithms",

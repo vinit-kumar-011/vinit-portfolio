@@ -43,8 +43,8 @@ export default function ProjectsPage() {
 
         <ol className="mt-14 grid gap-6 md:grid-cols-2 xl:mt-20 xl:grid-cols-3">
           {featuredProjects.map((project, index) => (
-            <li key={project.id} className="h-full">
-              <article className="group editorial-card-strong flex h-full flex-col overflow-hidden p-3 transition-[border-color,transform] duration-300 hover:-translate-y-1">
+            <li key={project.id} className="h-full min-w-0">
+              <article className="group editorial-card-strong flex h-full min-w-0 flex-col overflow-hidden p-3 transition-[border-color,transform] duration-300 hover:-translate-y-1">
 
                 <ProjectArtwork projectId={project.id} compact />
                 <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
@@ -58,10 +58,15 @@ export default function ProjectsPage() {
                     </Link>
                   </h2>
                   <p className="mt-1.5 font-serif text-[1.12rem] italic text-flame">{project.tagline}</p>
-                  <p className="mt-4 flex-1 text-sm leading-[1.7] text-ink-soft">{project.summary}</p>
+                  <p className="mt-3 text-[0.75rem] font-semibold text-ink">{project.role}</p>
+                  <p className="mt-3 flex-1 text-sm leading-[1.7] text-ink-soft">{project.summary}</p>
+                  <p className="mt-3 text-[0.8125rem] leading-relaxed text-ink-soft">{project.contribution}</p>
+                  <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={`${project.name} technologies`}>
+                    {project.stack.map((technology) => <li key={technology} className="skill-chip">{technology}</li>)}
+                  </ul>
 
-                  <div className="mt-5 border-t pt-4" style={{ borderColor: "var(--editorial-border)" }}>
-                    <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">Maturity</p>
+                  <div className="mt-4 border-t pt-4" style={{ borderColor: "var(--editorial-border)" }}>
+                    <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink-muted">Status · {project.status}</p>
                     <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-ink-soft">{project.maturity}</p>
                   </div>
                   <div className="mt-5 flex items-center justify-between gap-3 text-[0.8125rem] font-semibold">

@@ -75,4 +75,5 @@ jobs:
           node tests/motion-tests.mjs
           node tests/stage-g-tests.mjs
           node tests/stage-h-tests.mjs
+          node tests/resume-tests.mjs
 

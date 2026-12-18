@@ -25,7 +25,7 @@ export function HeroPortal() {
 
   return (
     <div
-      className="pointer-events-none absolute z-[2] aspect-square -translate-x-1/2 -translate-y-1/2 left-[56%] top-[18svh] w-[min(36svh,64vw)] lg:left-[68.5%] lg:top-[49%] lg:w-[clamp(340px,min(70vh,44vw),760px)]"
+      className="hero-portal pointer-events-none absolute z-[2] aspect-square -translate-x-1/2 -translate-y-1/2 left-[56%] top-[18svh] w-[min(36svh,64vw)] lg:left-[68.5%] lg:top-[49%] lg:w-[clamp(340px,min(70vh,44vw),760px)]"
       aria-hidden="true"
     >
       <div data-entrance="portal" className="absolute inset-0">

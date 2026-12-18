@@ -71,7 +71,7 @@ export function HeroControls() {
         </span>
         <span className="h-px w-5" style={{ background: "var(--divider)" }} aria-hidden="true" />
         <span className="text-ink-muted">{total}</span>
-        <span className="ml-1.5 flex items-center gap-1.5" aria-hidden="true">
+        <span className="ml-1.5 hidden items-center gap-1.5 sm:flex" aria-hidden="true">
           {pageSections.map((section, i) => (
             <span
               key={section.id}

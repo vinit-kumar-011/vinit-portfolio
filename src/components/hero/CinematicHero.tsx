@@ -33,6 +33,7 @@ import { FloatingPanels } from "./FloatingPanels";
  */
 export function CinematicHero() {
   const heroRef = useRef<HTMLElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
   const parallax = usePointerParallax();
   const active = useHeroActivity(heroRef);
   const entranceStarted = useRef(false);
@@ -51,48 +52,98 @@ export function CinematicHero() {
     sessionStorage.setItem("vinit-entrance-played", "1");
   }, []);
 
+  // Keep the phone illustration below the actual rendered copy block, including
+  // when text wraps at narrow widths or browser zoom. Desktop art placement is
+  // unaffected by this mobile-only measurement.
+  useEffect(() => {
+    const hero = heroRef.current;
+    const copy = copyRef.current;
+    if (!hero || !copy) return;
+
+    const measureCopy = () => {
+      if (window.innerWidth >= 1024) {
+        hero.style.removeProperty("--hero-copy-bottom");
+        return;
+      }
+      const heroTop = hero.getBoundingClientRect().top;
+      const copyBottom = copy.getBoundingClientRect().bottom - heroTop;
+      hero.style.setProperty("--hero-copy-bottom", `${Math.ceil(copyBottom)}px`);
+    };
+
+    measureCopy();
+    const observer = new ResizeObserver(measureCopy);
+    observer.observe(copy);
+    window.addEventListener("resize", measureCopy, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measureCopy);
+      hero.style.removeProperty("--hero-copy-bottom");
+    };
+  }, []);
+
   // Phase 2-I: scroll-driven handoff to Selected Work (GSAP ScrollTrigger).
+  // The scroll plugin is not needed for the first viewport. Load it on the
+  // first meaningful scroll (or immediately for restored/anchor navigation)
+  // so its code and registration work do not compete with the hero's LCP.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let cancelled = false;
+    let started = false;
     let ctx: { revert: () => void } | undefined;
 
-    void (async () => {
-      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
-      const gsap = (await import("gsap")).default;
-      if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
+    const initialize = () => {
+      if (started || cancelled) return;
+      started = true;
+      void (async () => {
+        const [{ ScrollTrigger }, gsapModule] = await Promise.all([
+          import("gsap/ScrollTrigger"),
+          import("gsap"),
+        ]);
+        if (cancelled) return;
+        const gsap = gsapModule.default;
+        gsap.registerPlugin(ScrollTrigger);
 
-      ctx = gsap.context(() => {
-        gsap.to('[data-scroll-group="visuals"]', {
-          yPercent: -5,
-          scale: 1.035,
-          opacity: 0.6,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.5,
-          },
+        ctx = gsap.context(() => {
+          gsap.to('[data-scroll-group="visuals"]', {
+            yPercent: -5,
+            scale: 1.035,
+            opacity: 0.6,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.5,
+            },
+          });
+          gsap.to('[data-scroll-group="content"]', {
+            yPercent: -8,
+            opacity: 0.25,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.5,
+            },
+          });
         });
-        gsap.to('[data-scroll-group="content"]', {
-          yPercent: -8,
-          opacity: 0.25,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.5,
-          },
-        });
-      });
-    })();
+      })();
+    };
+
+    const onScroll = () => {
+      if (window.scrollY <= 24) return;
+      window.removeEventListener("scroll", onScroll);
+      initialize();
+    };
+
+    if (window.scrollY > 24) initialize();
+    else window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
       cancelled = true;
+      window.removeEventListener("scroll", onScroll);
       ctx?.revert();
     };
   }, []);
@@ -115,10 +166,12 @@ export function CinematicHero() {
 
         <div
           data-scroll-group="content"
-          className="pointer-events-none relative z-30 flex min-h-[100svh] flex-col px-[clamp(1.25rem,4.2vw,4.5rem)] pb-[clamp(1.15rem,2.6vh,2rem)] pt-[46svh] sm:pt-[42svh] md:pt-[40svh] lg:pt-[clamp(5.5rem,14vh,8.5rem)]"
+          className="pointer-events-none relative z-30 flex min-h-[100svh] flex-col px-[clamp(1.25rem,4.2vw,4.5rem)] pb-[clamp(1.15rem,2.6vh,2rem)] pt-[5.5rem] sm:pt-24 md:pt-28 lg:pt-[clamp(6.5rem,13vh,8.5rem)]"
         >
-          <HeroIntroduction />
-          <div className="pointer-events-auto mt-auto w-full">
+          <div ref={copyRef} data-hero-copy className="w-full max-w-[42rem]">
+            <HeroIntroduction />
+          </div>
+          <div className="pointer-events-auto mt-8 w-full lg:mt-auto">
             <div className="w-full max-w-[38rem] lg:max-w-[41rem]">
               <HeroMetrics />
               <HeroTechStack />

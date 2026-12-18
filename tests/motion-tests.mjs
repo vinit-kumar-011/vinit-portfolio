@@ -38,27 +38,52 @@ const browser = await chromium.launch();
   // First visit plays the entrance: wait for hydration (flag set by the
   // entrance effect), then the headline mask-inners must carry gsap transforms.
   await page.waitForFunction(() => sessionStorage.getItem("vinit-entrance-played") === "1", { timeout: 8000 });
-  const playing = await page.evaluate(() => {
-    const inner = document.querySelector('[data-entrance="headline-line"]');
-    if (!inner) return "no-el";
-    return getComputedStyle(inner).transform;
-  });
-  check("entrance: choreography initialised (gsap applied)", playing !== "none" && playing !== "no-el", String(playing).slice(0, 60));
+  await page.waitForFunction(() => {
+    const subject = document.querySelector('[data-entrance="subject"]');
+    return subject && Number.parseFloat(getComputedStyle(subject).opacity) < 0.95;
+  }, { timeout: 2000 });
+  const playing = await page.locator('[data-entrance="subject"]').evaluate((el) => ({
+    opacity: getComputedStyle(el).opacity,
+    transform: getComputedStyle(el).transform,
+  }));
+  check("entrance: decorative subject enters with GSAP motion", Number(playing.opacity) < 0.95 && playing.transform !== "none", JSON.stringify(playing));
 
-  // Settles fully visible before ~2.3s.
-  await page.waitForTimeout(2400);
-  const settled = await page.evaluate(() => {
-    const els = [...document.querySelectorAll("[data-entrance]")];
-    return els.map((el) => {
-      const cs = getComputedStyle(el);
-      return { o: parseFloat(cs.opacity), el: el.getAttribute("data-entrance") };
-    });
-  });
-  const hidden = settled.filter((s) => s.o < 0.95);
+  // Wait on the actual entrance state, but keep the original 2.5s total
+  // navigation-to-settlement budget. A fixed sleep after the subject begins
+  // does not synchronize with the timeline and can hide a delayed entrance.
+  const settledBeforeDeadline = await page.evaluate(() =>
+    Math.max(1, 2500 - performance.now()),
+  );
+  let entranceSettled = false;
+  try {
+    await page.waitForFunction(
+      () => {
+        const elements = [...document.querySelectorAll("[data-entrance]")];
+        return elements.length > 0 && elements.every(
+          (element) => Number.parseFloat(getComputedStyle(element).opacity) >= 0.95,
+        );
+      },
+      null,
+      { timeout: settledBeforeDeadline, polling: 50 },
+    );
+    entranceSettled = true;
+  } catch {
+    // Keep the final computed state for a useful failure message below.
+  }
+  const settled = await page.evaluate(() => ({
+    elapsedMs: performance.now(),
+    elements: [...document.querySelectorAll("[data-entrance]")].map((element) => ({
+      opacity: Number.parseFloat(getComputedStyle(element).opacity),
+      name: element.getAttribute("data-entrance"),
+    })),
+  }));
+  const hidden = settled.elements.filter((element) => element.opacity < 0.95);
   check(
-    "entrance: all elements settled visible ≤2.5s",
-    hidden.length === 0,
-    hidden.map((h) => `${h.el}=${h.o.toFixed(2)}`).join(", "),
+    "entrance: all elements settle within 2.5s of navigation",
+    entranceSettled && settled.elapsedMs <= 2500,
+    hidden.length
+      ? `${hidden.map((element) => `${element.name}=${element.opacity.toFixed(2)}`).join(", ")}; ${settled.elapsedMs.toFixed(0)}ms`
+      : `${settled.elapsedMs.toFixed(0)}ms from navigation`,
   );
   check("entrance: sessionStorage flag set", await page.evaluate(() => sessionStorage.getItem("vinit-entrance-played") === "1"));
   check("entrance: no console errors", errors.length === 0, errors[0] ?? "");
@@ -74,6 +99,22 @@ const browser = await chromium.launch();
   await ctx.close();
 }
 
+// On compact screens, the preloaded portal LCP layer must not be hidden until
+// after hydration; the remaining cinematic layers still enter normally.
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
+  const page = await ctx.newPage();
+  await page.goto(BASE, { waitUntil: "load" });
+  await page.waitForTimeout(800);
+  const portalState = await page.locator('[data-entrance="portal"]').evaluate((element) => ({
+    opacity: getComputedStyle(element).opacity,
+    imageLoaded: [...element.querySelectorAll("img")].every((image) => image.complete && image.naturalWidth > 0),
+  }));
+  check("mobile entrance: portal LCP layer stays immediately paintable", portalState.opacity === "1" && portalState.imageLoaded, JSON.stringify(portalState));
+  check("mobile entrance: headline and primary action remain usable", await page.getByRole("heading", { level: 1 }).isVisible() && await page.getByRole("link", { name: "Explore My Work" }).isVisible());
+  await ctx.close();
+}
+
 // ------------------------------------------------------ dialogs + keyboard
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
@@ -84,7 +125,7 @@ const browser = await chromium.launch();
   await page.waitForTimeout(600);
 
   // Hover affordance on an interactive panel (poll to full reveal).
-  const briefBtn = page.getByRole("button", { name: "Open BriefReady project preview" });
+  const briefBtn = page.locator('[data-entrance="panel"] button').nth(1);
   await briefBtn.hover();
   let chipOpacity = -1;
   for (let i = 0; i < 25; i += 1) {
@@ -160,6 +201,22 @@ const browser = await chromium.launch();
   await ctx.close();
 }
 
+// ScrollTrigger is deferred from initial hydration, then restored on first scroll.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "no-preference" });
+  const page = await ctx.newPage();
+  await page.goto(BASE, { waitUntil: "load" });
+  const scriptsBeforeScroll = await page.evaluate(() => performance.getEntriesByType("resource").filter((entry) => entry.name.endsWith(".js")).length);
+  await page.evaluate(() => window.scrollTo(0, 180));
+  await page.waitForFunction(() => {
+    const visuals = document.querySelector('[data-scroll-group="visuals"]');
+    return visuals && Number.parseFloat(getComputedStyle(visuals).opacity) < 0.99;
+  }, null, { timeout: 5000 });
+  const scriptsAfterScroll = await page.evaluate(() => performance.getEntriesByType("resource").filter((entry) => entry.name.endsWith(".js")).length);
+  check("scroll handoff: lazy ScrollTrigger still animates after first scroll", scriptsAfterScroll > scriptsBeforeScroll);
+  await ctx.close();
+}
+
 // ---------------------------------------------------------- reduced motion
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
@@ -198,17 +255,15 @@ const browser = await chromium.launch();
   const broken = navAudit.filter((n) => !n.valid);
   check("nav: every hash link has a real target", broken.length === 0, broken.map((b) => b.href).join(","));
 
-  const disabled = await page.evaluate(() => document.querySelectorAll('[aria-disabled="true"]').length);
-  check("nav: unavailable sections render as disabled labels", disabled >= 2, `count=${disabled}`);
+  const disabled = await page.evaluate(() => document.querySelectorAll('header nav [aria-disabled="true"]').length);
+  check("nav: no unavailable placeholder links are exposed", disabled === 0, `count=${disabled}`);
 
-  // Stage E: compact desktop nav shows the six primary links only —
-  // Expertise/GitHub live in the palette + footer, Writing is omitted.
   const desktopLabels = await page.evaluate(() =>
     [...document.querySelectorAll("header nav ul a")].map((a) => a.textContent?.trim()),
   );
-  const expected = ["Home", "Work", "Projects", "About", "Journey", "Lab", "Contact"];
+  const expected = ["Home", "Projects", "Lab", "About", "Contact"];
   check(
-    "nav: compact desktop nav includes dedicated pages and homepage anchors",
+    "nav: compact desktop nav links primary routes",
     JSON.stringify(desktopLabels) === JSON.stringify(expected),
     JSON.stringify(desktopLabels),
   );
@@ -222,7 +277,7 @@ const browser = await chromium.launch();
   const frontLabel = await page
     .locator('#work [role="group"][aria-roledescription="carousel"] [role="button"][aria-pressed="true"]')
     .getAttribute("data-project-name");
-  check("work: default front card is SHRAMIK", frontLabel?.includes("SHRAMIK") ?? false, String(frontLabel));
+  check("work: default front card is BriefReady", frontLabel?.includes("BriefReady") ?? false, String(frontLabel));
 
   // Scroll-driven handoff target reached via Scroll indicator.
   await page.locator('a[href*="#work"]').first().click();

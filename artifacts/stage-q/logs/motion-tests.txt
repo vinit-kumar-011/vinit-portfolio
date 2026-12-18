@@ -1,0 +1,39 @@
+PASS  entrance: hero copy present at 150ms
+PASS  entrance: CTA reachable during entrance
+PASS  entrance: decorative subject enters with GSAP motion — {"opacity":"0","transform":"matrix(1, 0, 0, 1, 0, 36)"}
+PASS  entrance: all elements settled visible ≤2.5s
+PASS  entrance: sessionStorage flag set
+PASS  entrance: no console errors
+PASS  entrance: skipped on return visit (no transform) — none
+PASS  mobile entrance: portal LCP layer stays immediately paintable — {"opacity":"1","imageLoaded":true}
+PASS  mobile entrance: headline and primary action remain usable
+PASS  hover: affordance chip reveals on hover — opacity=0.838426
+PASS  dialog: opens from panel
+PASS  dialog: names project
+PASS  dialog: aria-modal set
+PASS  dialog: initial focus inside dialog
+PASS  dialog: focus trapped during Tab cycling
+PASS  dialog: Escape closes
+PASS  dialog: focus restored to trigger — Open BriefReady project preview
+PASS  work: row Preview opens dialog
+PASS  dialogs: no console errors
+PASS  theme: toggle flips theme
+PASS  theme: preference persists across reload
+PASS  scroll handoff: lazy ScrollTrigger still animates after first scroll
+PASS  reduced-motion: content fully visible immediately — 1
+PASS  reduced-motion: entrance transforms skipped — none
+PASS  nav: every hash link has a real target
+PASS  nav: no unavailable placeholder links are exposed — count=0
+PASS  nav: compact desktop nav links primary routes — ["Home","Projects","Lab","About","Contact"]
+PASS  work: section exists
+PASS  work: heading copy present
+PASS  work: three featured project stack cards — cards=3
+PASS  work: default front card is BriefReady — BriefReady
+PASS  scroll: handoff reaches Selected Work
+PASS  overflow: none at 320px
+PASS  overflow: none at 390px
+PASS  overflow: none at 768px
+PASS  overflow: none at 1024px
+PASS  overflow: none at 1560px
+
+ALL MOTION/INTERACTION TESTS PASSED
