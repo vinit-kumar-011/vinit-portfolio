@@ -78,6 +78,7 @@ const goto = async (path) => {
 {
   const studio = page.locator("#motion-studio");
   await studio.scrollIntoViewIfNeeded();
+  await studio.locator("[data-motion-stage]").waitFor({ state: "visible" });
   await studio.getByRole("heading", { name: "Tune the motion. Inspect the code." }).waitFor({ state: "visible" });
   const captionBelowStack = await studio.evaluate((root) => {
     const stage = root.querySelector("[data-motion-stage]").getBoundingClientRect();
